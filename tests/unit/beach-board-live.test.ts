@@ -60,7 +60,9 @@ function board(occupancy: Record<number, unknown>, date = "2026-11-19") {
   return createElement(NextIntlClientProvider, { locale: "en", messages } as never, children);
 }
 
-const spotButtons = () => [...screen.getByTestId("beach-map").querySelectorAll("button")];
+const spotButtons = () => [
+  ...screen.getByTestId("beach-map").querySelectorAll("button[data-spot-id]"),
+];
 const pressed = () =>
   spotButtons().flatMap((b, i) => (b.getAttribute("aria-pressed") === "true" ? [i + 1] : []));
 const tap = (n: number) => fireEvent.click(spotButtons()[n - 1]);

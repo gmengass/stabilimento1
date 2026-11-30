@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { MapLine, MapSpot } from "@/lib/beach/layout";
 import { statusMarkKey, type SpotView } from "@/lib/beach/status-mark";
@@ -72,6 +73,8 @@ interface Props {
    * tech and `element.click()` give detail 0 too; they want the same focus handling.
    */
   onSpotClick: (spot: MapSpot, viaKeyboard: boolean) => void;
+  /** Shown left of the sea band, on its row (the quick-book button). */
+  seaStart?: ReactNode;
 }
 
 /**
@@ -87,6 +90,7 @@ export function BeachMap({
   badgeOf,
   extrasOf,
   onSpotClick,
+  seaStart,
 }: Props) {
   const t = useTranslations("map");
   const columns = Math.max(1, ...lines.flatMap((line) => line.spots.map((s) => s.position)));
@@ -94,14 +98,17 @@ export function BeachMap({
     <div data-testid="beach-map" className="@container overflow-x-auto">
       <div className="inline-flex min-w-full flex-col gap-2">
         {/* As wide as the visible map and pinned left, so a wide map scrolls under its name. */}
-        <div
-          data-testid="sea-band"
-          className="sticky left-0 flex w-[100cqw] self-start items-center justify-center gap-x-2 sm:gap-x-3 rounded bg-sky-200 px-2 py-2 text-sky-900 sun:dark:bg-[#0c3b5e] sun:dark:text-[#bfe3f7]"
-        >
-          <WavesIcon />
-          <span className="text-sm font-semibold tracking-widest uppercase">{t("sea")}</span>
-          <span className="min-w-0 truncate text-xl font-bold sm:text-3xl">{areaName}</span>
-          <WavesIcon />
+        <div className="sticky left-0 flex w-[100cqw] self-start items-stretch gap-2">
+          {seaStart}
+          <div
+            data-testid="sea-band"
+            className="flex min-w-0 flex-1 items-center justify-center gap-x-2 sm:gap-x-3 rounded bg-sky-200 px-2 py-2 text-sky-900 sun:dark:bg-[#0c3b5e] sun:dark:text-[#bfe3f7]"
+          >
+            <WavesIcon />
+            <span className="text-sm font-semibold tracking-widest uppercase">{t("sea")}</span>
+            <span className="min-w-0 truncate text-xl font-bold sm:text-3xl">{areaName}</span>
+            <WavesIcon />
+          </div>
         </div>
         {lines.map((line) => (
           <section key={line.number} aria-label={t("line", { number: line.number })}>

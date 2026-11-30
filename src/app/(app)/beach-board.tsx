@@ -467,16 +467,18 @@ export function BeachBoard({
       className={`grid grid-cols-1 gap-4 side:items-start ${panel ? "side:grid-cols-[minmax(0,1fr)_20rem]" : ""}`}
     >
       <div ref={mapArea} className="flex min-w-0 scroll-mt-2 flex-col gap-2">
-        <button
-          type="button"
-          ref={quickBookButton}
-          onClick={(event) => openQuickBook(event.detail === 0)}
-          data-testid="quick-book-open"
-          className={`min-h-11 self-start rounded bg-blue-700 px-4 py-2 font-semibold text-white ${sunPrimary}`}
-        >
-          {t("open")}
-        </button>
         <BeachMap
+          seaStart={
+            <button
+              type="button"
+              ref={quickBookButton}
+              onClick={(event) => openQuickBook(event.detail === 0)}
+              data-testid="quick-book-open"
+              className={`min-h-11 shrink-0 rounded bg-blue-700 px-4 py-2 font-semibold text-white max-sm:w-min max-sm:px-2 max-sm:text-sm max-sm:leading-tight ${sunPrimary}`}
+            >
+              {t("open")}
+            </button>
+          }
           areaName={areaName}
           lines={lines}
           viewOf={viewOf}

@@ -166,7 +166,7 @@ test("sera uses sun tiles and a dark blue sea band", async ({ page, context, bas
   const { width, height } = await tileSize(page);
   expect(width).toBeGreaterThanOrEqual(64);
   expect(height).toBeGreaterThanOrEqual(72);
-  const sea = page.getByTestId("beach-map").locator("> div > div").first();
+  const sea = page.getByTestId("sea-band");
   await expect(sea).toHaveCSS("background-color", "rgb(12, 59, 94)");
   await expect(sea).toHaveCSS("color", "rgb(191, 227, 247)");
 });
@@ -174,7 +174,7 @@ test("sera uses sun tiles and a dark blue sea band", async ({ page, context, bas
 test("arturo keeps the light sea band", async ({ page, context, baseURL }) => {
   await useTheme(context, baseURL, "arturo");
   await page.goto("/");
-  const sea = page.getByTestId("beach-map").locator("> div > div").first();
+  const sea = page.getByTestId("sea-band");
   await expect(sea).not.toHaveCSS("background-color", "rgb(12, 59, 94)");
 });
 
