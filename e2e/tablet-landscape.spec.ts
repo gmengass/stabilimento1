@@ -28,7 +28,9 @@ for (const [width, height] of [
   [800, 480],
   [1280, 800],
 ]) {
-  test(`landscape ${width}×${height}: the panel is beside the map, level with the date bar`, async ({ page }) => {
+  test(`landscape ${width}×${height}: the panel is beside the map, level with the date bar`, async ({
+    page,
+  }) => {
     const { map, panel, dateNav } = await openPanel(page, width, height);
     expect(panel.y).toBe(dateNav.y);
     expect(panel.x).toBeGreaterThanOrEqual(map.x + map.width);
