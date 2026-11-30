@@ -99,70 +99,6 @@ export default async function Home(props: PageProps<"/">) {
 
   return (
     <PageMain className="flex w-full flex-col gap-4 p-4 max-md:has-[[data-sheet=collapsed]]:pb-24 max-md:has-[[data-sheet=open]]:pb-[60dvh]">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-        <h1 className="sr-only">{t("heading", { area: beach.areaName, date: day })}</h1>
-        <DateBarSearch date={date} areaId={beach.areaId}>
-          <nav
-            aria-label={t("dateNav")}
-            data-testid="date-nav"
-            className="flex max-w-full shrink-0 flex-nowrap items-center gap-2 overflow-x-auto whitespace-nowrap"
-          >
-            <Link
-              href={at(addDays(date, -1))}
-              title={t("previousDay")}
-              className={`flex min-h-11 w-11 shrink-0 items-center justify-center rounded border ${dayNavClass.previous}`}
-            >
-              <ArrowLeftIcon />
-              <span className="sr-only">{t("previousDay")}</span>
-            </Link>
-            {isToday ? (
-              <Link
-                href={at()}
-                className={`flex min-h-11 items-center rounded border px-3 ${dayNavClass.today}`}
-              >
-                <span>
-                  {t("todayPrefix")} <DayText label={dayLabel} />
-                </span>
-              </Link>
-            ) : (
-              <Link
-                href={at()}
-                data-testid="go-to-today"
-                className={`flex min-h-11 items-center rounded border-2 border-amber-600 bg-amber-300 px-3 font-semibold text-amber-950 ${dayNavClass.goToToday}`}
-              >
-                <span className="max-sm:sr-only">{t("goToToday")}</span>
-                <span aria-hidden className="sm:hidden">
-                  {t("goToTodayShort")}
-                </span>
-              </Link>
-            )}
-            <Link
-              href={at(addDays(date, 1))}
-              title={t("nextDay")}
-              className={`flex min-h-11 w-11 shrink-0 items-center justify-center rounded border ${dayNavClass.next}`}
-            >
-              <ArrowRightIcon />
-              <span className="sr-only">{t("nextDay")}</span>
-            </Link>
-            <DateJump
-              key={date}
-              date={date}
-              areaId={beach.areaId}
-              label={isToday ? undefined : dayLabel}
-              toneClass={calendarToneClass[tone]}
-            />
-          </nav>
-        </DateBarSearch>
-      </div>
-      <DayStrip tone={tone} date={date} today={today} day={dayLabel.full} />
-      <DayCounts counts={counts} stock={stock} />
-      <p className="flex flex-wrap gap-4 text-sm text-gray-700 dark:text-gray-300">
-        <span>{t("legendBooked", { count: booked })}</span>
-        {passes > 0 && <span>{t("legendSeason", { count: passes })}</span>}
-        {freeReleased > 0 && <span>{t("legendReleased", { count: freeReleased })}</span>}
-        {checkedIn > 0 && <span>{t("legendCheckedIn", { count: checkedIn })}</span>}
-        {freeNoShows > 0 && <span>{t("legendNoShow", { count: freeNoShows })}</span>}
-      </p>
       <LiveRefresh />
       <BeachBoard
         today={today}
@@ -176,6 +112,74 @@ export default async function Home(props: PageProps<"/">) {
         released={released}
         noShows={noShows}
         openSeason={openSeason}
+        header={
+          <>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              <h1 className="sr-only">{t("heading", { area: beach.areaName, date: day })}</h1>
+              <DateBarSearch date={date} areaId={beach.areaId}>
+                <nav
+                  aria-label={t("dateNav")}
+                  data-testid="date-nav"
+                  className="flex max-w-full shrink-0 flex-nowrap items-center gap-2 overflow-x-auto whitespace-nowrap"
+                >
+                  <Link
+                    href={at(addDays(date, -1))}
+                    title={t("previousDay")}
+                    className={`flex min-h-11 w-11 shrink-0 items-center justify-center rounded border ${dayNavClass.previous}`}
+                  >
+                    <ArrowLeftIcon />
+                    <span className="sr-only">{t("previousDay")}</span>
+                  </Link>
+                  {isToday ? (
+                    <Link
+                      href={at()}
+                      className={`flex min-h-11 items-center rounded border px-3 ${dayNavClass.today}`}
+                    >
+                      <span>
+                        {t("todayPrefix")} <DayText label={dayLabel} />
+                      </span>
+                    </Link>
+                  ) : (
+                    <Link
+                      href={at()}
+                      data-testid="go-to-today"
+                      className={`flex min-h-11 items-center rounded border-2 border-amber-600 bg-amber-300 px-3 font-semibold text-amber-950 ${dayNavClass.goToToday}`}
+                    >
+                      <span className="max-sm:sr-only">{t("goToToday")}</span>
+                      <span aria-hidden className="sm:hidden">
+                        {t("goToTodayShort")}
+                      </span>
+                    </Link>
+                  )}
+                  <Link
+                    href={at(addDays(date, 1))}
+                    title={t("nextDay")}
+                    className={`flex min-h-11 w-11 shrink-0 items-center justify-center rounded border ${dayNavClass.next}`}
+                  >
+                    <ArrowRightIcon />
+                    <span className="sr-only">{t("nextDay")}</span>
+                  </Link>
+                  <DateJump
+                    key={date}
+                    date={date}
+                    areaId={beach.areaId}
+                    label={isToday ? undefined : dayLabel}
+                    toneClass={calendarToneClass[tone]}
+                  />
+                </nav>
+              </DateBarSearch>
+            </div>
+            <DayStrip tone={tone} date={date} today={today} day={dayLabel.full} />
+            <DayCounts counts={counts} stock={stock} />
+            <p className="flex flex-wrap gap-4 text-sm text-gray-700 dark:text-gray-300">
+              <span>{t("legendBooked", { count: booked })}</span>
+              {passes > 0 && <span>{t("legendSeason", { count: passes })}</span>}
+              {freeReleased > 0 && <span>{t("legendReleased", { count: freeReleased })}</span>}
+              {checkedIn > 0 && <span>{t("legendCheckedIn", { count: checkedIn })}</span>}
+              {freeNoShows > 0 && <span>{t("legendNoShow", { count: freeNoShows })}</span>}
+            </p>
+          </>
+        }
       />
       <ActivityPanel
         entries={activity}

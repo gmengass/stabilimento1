@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: [SemVer](ht
 ### Changed
 - Map: the quick book button sits on the same row as the blue sea band, to the left of it, so
   the umbrellas start higher up. On phones its label wraps onto two lines.
+- Map: on tablets and wider screens the booking panel beside the map starts level with the date
+  bar instead of below the day counts, so more of it fits without scrolling. Phones are unchanged.
 
 ## [0.19.2] - 2026-11-26
 Update with `scripts/update.sh v0.19.2` (no migration; new APK).
