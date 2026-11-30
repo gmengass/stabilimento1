@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { BeachMap, type SpotView } from "@/components/beach-map";
 import type { MapLine, MapSpot } from "@/lib/beach/layout";
 import type { Occupant } from "@/lib/booking/bookings";
@@ -38,6 +38,8 @@ interface Props {
   openSeason: OpenSeason | null;
   /** A booking to open at first (from search): its panel, or its no-show umbrellas. */
   initialBooking?: number | null;
+  /** The date bar, day strip and counts: above the map, so a side panel starts level with them. */
+  header?: ReactNode;
 }
 
 /**
@@ -55,6 +57,7 @@ export function BeachBoard({
   noShows,
   openSeason,
   initialBooking = null,
+  header,
 }: Props) {
   const t = useTranslations("quickBook");
   const [initial] = useState(() => initialPanel(lines, occupancy, noShows, initialBooking));
@@ -466,29 +469,32 @@ export function BeachBoard({
     <div
       className={`grid grid-cols-1 gap-4 side:items-start ${panel ? "side:grid-cols-[minmax(0,1fr)_20rem]" : ""}`}
     >
-      <div ref={mapArea} className="flex min-w-0 scroll-mt-2 flex-col gap-2">
-        <BeachMap
-          seaStart={
-            <button
-              type="button"
-              ref={quickBookButton}
-              onClick={(event) => openQuickBook(event.detail === 0)}
-              data-testid="quick-book-open"
-              className={`min-h-11 shrink-0 rounded bg-blue-700 px-4 py-2 font-semibold text-white max-sm:w-min max-sm:px-2 max-sm:text-sm max-sm:leading-tight ${sunPrimary}`}
-            >
-              {t("open")}
-            </button>
-          }
-          areaName={areaName}
-          lines={lines}
-          viewOf={viewOf}
-          captionOf={(spot) =>
-            (occupancy[spot.id] ?? noShows[spot.id] ?? released[spot.id])?.customerName
-          }
-          badgeOf={badgeOf}
-          extrasOf={extrasOf}
-          onSpotClick={onSpotClick}
-        />
+      <div className="flex min-w-0 flex-col gap-4">
+        {header}
+        <div ref={mapArea} className="flex min-w-0 scroll-mt-2 flex-col gap-2">
+          <BeachMap
+            seaStart={
+              <button
+                type="button"
+                ref={quickBookButton}
+                onClick={(event) => openQuickBook(event.detail === 0)}
+                data-testid="quick-book-open"
+                className={`min-h-11 shrink-0 rounded bg-blue-700 px-4 py-2 font-semibold text-white max-sm:w-min max-sm:px-2 max-sm:text-sm max-sm:leading-tight ${sunPrimary}`}
+              >
+                {t("open")}
+              </button>
+            }
+            areaName={areaName}
+            lines={lines}
+            viewOf={viewOf}
+            captionOf={(spot) =>
+              (occupancy[spot.id] ?? noShows[spot.id] ?? released[spot.id])?.customerName
+            }
+            badgeOf={badgeOf}
+            extrasOf={extrasOf}
+            onSpotClick={onSpotClick}
+          />
+        </div>
       </div>
       {notice && (
         <p

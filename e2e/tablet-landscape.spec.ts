@@ -18,6 +18,7 @@ async function openPanel(page: Page, width: number, height: number) {
   return {
     map: (await page.getByTestId("beach-map").boundingBox())!,
     panel: (await panel.boundingBox())!,
+    dateNav: (await page.getByTestId("date-nav").boundingBox())!,
   };
 }
 
@@ -25,9 +26,11 @@ for (const [width, height] of [
   [1005, 600],
   [893, 533],
   [800, 480],
+  [1280, 800],
 ]) {
-  test(`landscape ${width}×${height}: the panel is beside the map`, async ({ page }) => {
-    const { map, panel } = await openPanel(page, width, height);
+  test(`landscape ${width}×${height}: the panel is beside the map, level with the date bar`, async ({ page }) => {
+    const { map, panel, dateNav } = await openPanel(page, width, height);
+    expect(panel.y).toBe(dateNav.y);
     expect(panel.x).toBeGreaterThanOrEqual(map.x + map.width);
     expect(panel.y).toBeLessThan(map.y + map.height);
     expect(panel.x + panel.width).toBeLessThanOrEqual(width);
