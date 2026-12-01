@@ -115,6 +115,10 @@ export async function ActivityPanel({ entries, viewer }: Props) {
             deckchairs: stockText(detail.toDeckchairs),
           });
         }
+        if (detail.what === "setNumbering") {
+          const key = detail.to === "right" ? "beachNumberingRight" : "beachNumberingLeft";
+          return t(key, { user, area: String(detail.area) });
+        }
         return detail.what === "setDefaultHold" && detail.to
           ? t("beachHold", { user, from: String(detail.from), to: String(detail.to) })
           : t("beach", { user });

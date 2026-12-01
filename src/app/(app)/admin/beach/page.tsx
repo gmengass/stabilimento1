@@ -7,7 +7,13 @@ import { getDb } from "@/db/client";
 import { requireAdmin } from "@/lib/auth/session";
 import { listAreas, loadBeach, parseAreaId } from "@/lib/beach/layout";
 import { AddAreaForm, CurrentAreaForm } from "./area-forms";
-import { DefaultHoldForm, LayoutEditor, StockForm, VenueNameForm } from "./layout-editor";
+import {
+  DefaultHoldForm,
+  LayoutEditor,
+  NumberingForm,
+  StockForm,
+  VenueNameForm,
+} from "./layout-editor";
 import { PageMain } from "@/components/page-main";
 import { BeachSetupForm } from "./setup-form";
 import { LiveNotice } from "@/components/live-notice";
@@ -54,6 +60,7 @@ export default async function BeachSetupPage(props: PageProps<"/admin/beach">) {
           <AreaBanner name={beach.areaName} />
           <div key={beach.areaId} className="flex flex-col gap-4">
             <CurrentAreaForm areaId={beach.areaId} name={beach.areaName} />
+            <NumberingForm areaId={beach.areaId} fromRight={beach.numberedFromRight} />
             <StockForm
               areaId={beach.areaId}
               sunbeds={beach.sunbedStock}

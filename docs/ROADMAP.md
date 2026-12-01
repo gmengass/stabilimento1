@@ -88,6 +88,7 @@ Each item ships something staff can use on the box.
 - [ ] Cabins: book and price the club's cabins (on the price list; not modelled yet, owner
   2026-11-24)
 - [ ] Regular-customer history (who had which spot last season)
+- [ ] Umbrella numbering from the right, set per beach space (owner, 2026-12-01, ADR 0033)
 - [ ] Reports for the admin
 - [ ] Remote access via Tailscale: box setup, `.env` addresses, RUNBOOK steps (ADR 0003, ADR 0011)
 

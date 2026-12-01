@@ -72,6 +72,21 @@ export async function setStockAction(input: unknown): Promise<edit.SetStockResul
   );
 }
 
+/** Logged with the space and the old and new direction: it changes how the map is drawn. */
+export async function setNumberingAction(
+  input: unknown,
+): Promise<edit.SetNumberingResult | Forbidden> {
+  return asAdmin(
+    "setNumbering",
+    () => edit.setNumbering(getDb(), input),
+    ({ areaName, from, to }) => ({
+      area: areaName,
+      from: from ? "right" : "left",
+      to: to ? "right" : "left",
+    }),
+  );
+}
+
 export async function addLineAction(input: unknown): Promise<EditResult | Forbidden> {
   return asAdmin("addLine", () => edit.addLine(getDb(), input));
 }
