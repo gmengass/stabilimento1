@@ -16,6 +16,7 @@ const { actor, audit, layout, edit } = vi.hoisted(() => {
         from: { sunbedStock: null, deckchairStock: null },
         to: { sunbedStock: 20, deckchairStock: 4 },
       })),
+      setNumbering: ok(),
       addLine: ok(),
       addUmbrellas: ok(),
       removeLastLine: ok(),
@@ -52,6 +53,7 @@ const cases = [
   ["renameVenueAction", actions.renameVenueAction, edit.renameVenue],
   ["setDefaultHoldAction", actions.setDefaultHoldAction, edit.setDefaultHold],
   ["setStockAction", actions.setStockAction, edit.setStock],
+  ["setNumberingAction", actions.setNumberingAction, edit.setNumbering],
   ["addLineAction", actions.addLineAction, edit.addLine],
   ["addUmbrellasAction", actions.addUmbrellasAction, edit.addUmbrellas],
   ["removeLastLineAction", actions.removeLastLineAction, edit.removeLastLine],
@@ -137,6 +139,27 @@ describe("setStockAction", () => {
           fromDeckchairs: "",
           toDeckchairs: 4,
         },
+      },
+    );
+  });
+});
+
+describe("setNumberingAction", () => {
+  it("logs the space and the old and new side of number 1", async () => {
+    actor.current = user("admin");
+    edit.setNumbering.mockResolvedValueOnce({
+      ok: true,
+      areaName: "Main",
+      from: false,
+      to: true,
+    } as never);
+    await actions.setNumberingAction({ areaId: 1, numberedFromRight: true });
+    expect(audit.writeEntry).toHaveBeenCalledWith(
+      {},
+      {
+        userId: "u1",
+        action: "beach",
+        detail: { what: "setNumbering", area: "Main", from: "left", to: "right" },
       },
     );
   });

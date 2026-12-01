@@ -3,6 +3,11 @@
 Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
+Needs migration `0019` (adds one column; rollback drops it).
+### Added
+- Beach settings: each beach space can number its umbrellas from the right. Pick "Numero 1 a
+  destra" under Numerazione and the map draws 101, 201… at the right-hand end of each line.
+  Umbrella numbers and bookings don't change; the change shows in the activity list (ADR 0033).
 ### Changed
 - Map: the quick book button sits on the same row as the blue sea band, to the left of it, so
   the umbrellas start higher up. On phones its label wraps onto two lines.

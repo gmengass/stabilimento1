@@ -18,7 +18,7 @@ export default defineConfig({
       name: "chromium",
       use: { ...devices["Desktop Chrome"] },
       dependencies: ["setup"],
-      testIgnore: /(phone|stock|area-menu)\.spec\.ts/,
+      testIgnore: /(phone|stock|area-menu|numbering)\.spec\.ts/,
     },
     {
       name: "phone",
@@ -44,6 +44,13 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"] },
       dependencies: ["chromium", "phone", "spaces"],
       testMatch: /stock\.spec\.ts/,
+    },
+    {
+      // Last: a space numbered from the right mirrors the map the others click on (ADR 0033).
+      name: "numbering",
+      use: { ...devices["Desktop Chrome"] },
+      dependencies: ["chromium", "phone", "spaces", "stock"],
+      testMatch: /numbering\.spec\.ts/,
     },
   ],
   webServer: {
