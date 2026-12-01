@@ -1,6 +1,6 @@
 # Build image for the Android app (ADR 0010), used by scripts/build-android.sh on the box and in
 # CI. Gradle comes with the base image (no wrapper is committed); the Android SDK is pinned here.
-FROM gradle:9.8.2-jdk17@sha256:55af4a989cc9188c19668b32e52bbd2a0c801da3b849a6e8f5a25e2134845bf5
+FROM gradle:9.9.2-jdk17@sha256:d66c9f700fc22daad6c5f1f03e34c5e46e7ae95f575e8ae26e08a6939963ae04
 
 ARG CMDLINE_TOOLS=11076708
 ARG CMDLINE_TOOLS_SHA256=2d2d50857e4eb553af5a6dc3ad507a17adf43d115264b1afc116f95c92e5e258
