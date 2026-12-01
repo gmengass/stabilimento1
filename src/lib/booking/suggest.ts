@@ -37,7 +37,7 @@ interface Candidate {
 }
 
 /**
- * Spreads the sunbeds as evenly as possible, the leftmost spots taking the remainder; a spot that
+ * Spreads the sunbeds as evenly as possible, the lowest positions taking the remainder; a spot that
  * can't hold its share passes the rest to the next spots with room. Null if they can't all fit.
  */
 export function spreadSunbeds(maxSunbeds: number[], sunbeds: number): number[] | null {
@@ -151,7 +151,7 @@ function withSunbeds(candidate: Candidate, sunbeds: number): Suggestion | null {
 
 /**
  * Suggests umbrellas for a quick booking: side by side in one line first, nearest the sea and
- * leftmost first; then the closest umbrellas in one line; then the closest across lines. Only
+ * lowest position first (the position 1 end, ADR 0033); then the closest umbrellas in one line; then the closest across lines. Only
  * groups that can hold all the sunbeds are suggested. Same input, same suggestions.
  */
 export function suggestSpots(free: Umbrella[], umbrellas: number, sunbeds: number): SuggestResult {

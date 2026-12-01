@@ -32,6 +32,8 @@ export interface BeachLayout {
   deckchairStock: number | null;
   areaId: number;
   areaName: string;
+  /** Position 1 is the rightmost spot facing the sea (ADR 0033). */
+  numberedFromRight: boolean;
   lines: MapLine[];
 }
 
@@ -76,6 +78,7 @@ export async function loadBeach(db: Kysely<DB>, areaId?: number): Promise<BeachL
       sql<string>`to_char(venue.default_hold_until, 'HH24:MI')`.as("defaultHoldUntil"),
       "area.sunbed_stock as sunbedStock",
       "area.deckchair_stock as deckchairStock",
+      "area.numbered_from_right as numberedFromRight",
     ])
     .where("area.id", "=", picked.id)
     .executeTakeFirstOrThrow();
@@ -117,6 +120,7 @@ export async function loadBeach(db: Kysely<DB>, areaId?: number): Promise<BeachL
     deckchairStock: area.deckchairStock,
     areaId: area.id,
     areaName: area.name,
+    numberedFromRight: area.numberedFromRight,
     lines: [...lines].map(([number, spots]) => ({ number, spots })),
   };
 }

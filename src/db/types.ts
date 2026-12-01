@@ -58,6 +58,7 @@ export interface Area {
   deckchair_stock: number | null;
   id: Generated<number>;
   name: string;
+  numbered_from_right: Generated<boolean>;
   slug: string;
   sort_order: Generated<number>;
   sunbed_stock: number | null;

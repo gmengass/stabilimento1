@@ -13,6 +13,7 @@ import {
   renameArea,
   renameVenue,
   setDefaultHold,
+  setNumbering,
   updateSpot,
 } from "@/lib/beach/edit";
 import { listAreas, loadBeach, setupBeach } from "@/lib/beach/layout";
@@ -370,5 +371,64 @@ describe("beach spaces", () => {
       ok: false,
       error: "tooManyAreas",
     });
+  });
+});
+
+describe("setNumbering (ADR 0033)", () => {
+  it("starts from the left, switches per space and answers old and new", async () => {
+    expect((await loadBeach(db))?.numberedFromRight).toBe(false);
+    expect(await setNumbering(db, { areaId, numberedFromRight: true })).toEqual({
+      ok: true,
+      areaName: "Main",
+      from: false,
+      to: true,
+    });
+    expect((await loadBeach(db))?.numberedFromRight).toBe(true);
+    expect(await setNumbering(db, { areaId, numberedFromRight: false })).toMatchObject({
+      from: true,
+      to: false,
+    });
+  });
+
+  it("changes only that space and keeps numbers, positions and bookings", async () => {
+    await book(102);
+    const added = await addArea(db, { areaName: "North", lines: 1, umbrellasPerLine: 2 });
+    if (!added.ok) throw new Error("addArea failed");
+    const before = await loadBeach(db, areaId);
+    await setNumbering(db, { areaId, numberedFromRight: true });
+    const after = await loadBeach(db, areaId);
+    expect(after?.lines).toEqual(before?.lines);
+    expect((await loadBeach(db, added.areaId))?.numberedFromRight).toBe(false);
+    expect(
+      Number((await sql<{ n: string }>`select count(*) as n from booking`.execute(db)).rows[0].n),
+    ).toBe(1);
+  });
+
+  it("answers an unchanged direction without writing the row", async () => {
+    const before = await db.selectFrom("area").select("updated_at").executeTakeFirstOrThrow();
+    expect(await setNumbering(db, { areaId, numberedFromRight: false })).toMatchObject({
+      ok: true,
+      from: false,
+      to: false,
+    });
+    const after = await db.selectFrom("area").select("updated_at").executeTakeFirstOrThrow();
+    expect(after.updated_at).toEqual(before.updated_at);
+  });
+
+  it("refuses bad input and an unknown space", async () => {
+    expect(await setNumbering(db, { areaId, numberedFromRight: "yes" })).toEqual({
+      ok: false,
+      error: "invalid",
+    });
+    expect(await setNumbering(db, { areaId: 999, numberedFromRight: true })).toEqual({
+      ok: false,
+      error: "notFound",
+    });
+  });
+
+  it("puts new umbrellas at the far end: higher positions, which the map draws on the left", async () => {
+    await setNumbering(db, { areaId, numberedFromRight: true });
+    expect(await addUmbrellas(db, { areaId, lineNumber: 1, umbrellas: 1 })).toEqual({ ok: true });
+    expect((await numbers())[0]).toEqual([101, 102, 103, 104]);
   });
 });

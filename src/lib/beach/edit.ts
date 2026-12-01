@@ -204,6 +204,33 @@ export async function setStock(db: Kysely<DB>, input: unknown): Promise<SetStock
   return result.ok ? { ok: true, areaName, from, to } : result;
 }
 
+const numberingSchema = z.object({ areaId: id, numberedFromRight: z.boolean() });
+
+export type SetNumberingResult =
+  { ok: true; areaName: string; from: boolean; to: boolean } | { ok: false; error: EditError };
+
+/** Which end of each line position 1 is on, for one beach space (ADR 0033). */
+export async function setNumbering(db: Kysely<DB>, input: unknown): Promise<SetNumberingResult> {
+  const parsed = numberingSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "invalid" };
+  const { areaId, numberedFromRight: to } = parsed.data;
+  let from = false;
+  let areaName = "";
+  const result = await edit(db, areaId, async (tx, id) => {
+    const area = await tx
+      .selectFrom("area")
+      .select(["name", "numbered_from_right"])
+      .where("id", "=", id)
+      .executeTakeFirstOrThrow();
+    areaName = area.name;
+    from = area.numbered_from_right;
+    if (from === to) return done;
+    await tx.updateTable("area").set({ numbered_from_right: to }).where("id", "=", id).execute();
+    return done;
+  });
+  return result.ok ? { ok: true, areaName, from, to } : result;
+}
+
 const defaultHoldSchema = z.object({
   defaultHoldUntil: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
 });

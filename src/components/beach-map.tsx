@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { MapLine, MapSpot } from "@/lib/beach/layout";
 import { statusMarkKey, type SpotView } from "@/lib/beach/status-mark";
+import { gridColumnOf } from "@/lib/beach/columns";
 import { WavesIcon } from "./icons";
 
 export type { SpotView };
@@ -75,12 +76,14 @@ interface Props {
   onSpotClick: (spot: MapSpot, viaKeyboard: boolean) => void;
   /** Shown left of the sea band, on its row (the quick-book button). */
   seaStart?: ReactNode;
+  /** Position 1 on the right (ADR 0033). */
+  numberedFromRight?: boolean;
 }
 
 /**
  * The beach drawn as staff stand facing the sea (ADR 0004): sea at the top, line 1 nearest to
- * it, position 1 on the left. Each spot sits in the grid column of its position, so gaps on the
- * real beach stay visible.
+ * it, position 1 on the left, or on the right when the space is numbered from the right (ADR 0033).
+ * Each spot sits in the grid column of its position, so gaps on the real beach stay visible.
  */
 export function BeachMap({
   areaName,
@@ -91,6 +94,7 @@ export function BeachMap({
   extrasOf,
   onSpotClick,
   seaStart,
+  numberedFromRight = false,
 }: Props) {
   const t = useTranslations("map");
   const columns = Math.max(1, ...lines.flatMap((line) => line.spots.map((s) => s.position)));
@@ -126,7 +130,10 @@ export function BeachMap({
                 const extras = extrasOf?.(spot);
                 const mark = badge ? undefined : statusMarkKey(view);
                 return (
-                  <li key={spot.id} style={{ gridColumn: spot.position }}>
+                  <li
+                    key={spot.id}
+                    style={{ gridColumn: gridColumnOf(spot.position, columns, numberedFromRight) }}
+                  >
                     <button
                       type="button"
                       data-spot-id={spot.id}

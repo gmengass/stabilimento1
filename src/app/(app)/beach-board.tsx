@@ -29,6 +29,8 @@ interface Props {
   areaName: string;
   date: string;
   lines: MapLine[];
+  /** Position 1 on the right (ADR 0033). */
+  numberedFromRight?: boolean;
   occupancy: Record<number, Occupant>;
   /** Season passes that gave this day back, by spot: free to book, or to give back. */
   released: Record<number, Occupant>;
@@ -52,6 +54,7 @@ export function BeachBoard({
   areaName,
   date,
   lines,
+  numberedFromRight = false,
   occupancy,
   released,
   noShows,
@@ -486,6 +489,7 @@ export function BeachBoard({
             }
             areaName={areaName}
             lines={lines}
+            numberedFromRight={numberedFromRight}
             viewOf={viewOf}
             captionOf={(spot) =>
               (occupancy[spot.id] ?? noShows[spot.id] ?? released[spot.id])?.customerName

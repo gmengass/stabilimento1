@@ -14,6 +14,7 @@ import {
   removeSpotAction,
   renameVenueAction,
   setDefaultHoldAction,
+  setNumberingAction,
   setStockAction,
   updateSpotAction,
 } from "./actions";
@@ -29,14 +30,16 @@ function useEdit() {
   const [pending, startTransition] = useTransition();
   const [feedback, setFeedback] = useState<Feedback>(null);
 
-  function run(call: () => Promise<Outcome>, onOk?: () => void) {
+  function run(call: () => Promise<Outcome>, onOk?: () => void, onFail?: () => void) {
     startTransition(async () => {
       try {
         const result = await ownWrite(call);
         setFeedback(result);
         if (result.ok) onOk?.();
+        else onFail?.();
       } catch {
         setFeedback({ ok: false, error: "generic" });
+        onFail?.();
       }
     });
   }
@@ -203,7 +206,7 @@ function LinesEditor({ beach }: { beach: BeachLayout }) {
             </span>
             <CountForm
               label={t("umbrellasToAdd")}
-              submit={t("addUmbrellas")}
+              submit={t(beach.numberedFromRight ? "addUmbrellasLeft" : "addUmbrellas")}
               pending={pending}
               onSubmit={(umbrellas) =>
                 run(() =>
@@ -333,6 +336,52 @@ function stockValue(value: FormDataEntryValue | undefined): number | "" {
   return text === "" ? "" : Number(text);
 }
 
+/** Which end of each line number 1 is on, for one beach space (ADR 0033). Saves on change. */
+export function NumberingForm({ areaId, fromRight }: { areaId: number; fromRight: boolean }) {
+  const t = useTranslations("beachSetup");
+  const { pending, feedback, run } = useEdit();
+  const [value, setValue] = useState(fromRight);
+  const [saved, setSaved] = useState(fromRight);
+  // A newer value from the server (another admin, a refresh) replaces the shown one.
+  if (saved !== fromRight) {
+    setSaved(fromRight);
+    setValue(fromRight);
+  }
+
+  function pick(next: boolean) {
+    if (pending) return;
+    const previous = value;
+    setValue(next);
+    run(
+      () => setNumberingAction({ areaId, numberedFromRight: next }),
+      undefined,
+      () => setValue(previous),
+    );
+  }
+
+  return (
+    <fieldset className="flex flex-col gap-2" data-testid="numbering-form" aria-busy={pending}>
+      <legend className="mb-1 text-sm font-medium">{t("numberingTitle")}</legend>
+      {([false, true] as const).map((right) => (
+        <label key={String(right)} className="flex min-h-11 items-center gap-2 text-sm">
+          <input
+            type="radio"
+            name={`numbering-${areaId}`}
+            checked={value === right}
+            onChange={() => pick(right)}
+            className="size-5"
+          />
+          {t(right ? "numberingRight" : "numberingLeft")}
+        </label>
+      ))}
+      <p className="max-w-prose text-sm text-gray-600 dark:text-gray-400">
+        {t("numberingDirectionHint")}
+      </p>
+      <FeedbackLine feedback={feedback} />
+    </fieldset>
+  );
+}
+
 /** One space's sunbed and deckchair stock; blank means not tracked (ADR 0021, ADR 0026). */
 export function StockForm({
   areaId,
@@ -414,6 +463,7 @@ export function LayoutEditor({ beach }: { beach: BeachLayout }) {
             <BeachMap
               areaName={beach.areaName}
               lines={beach.lines}
+              numberedFromRight={beach.numberedFromRight}
               viewOf={(spot) => (spot.id === selectedId ? "selected" : "free")}
               captionOf={(spot) => t("sunbedsCaption", { count: spot.includedSunbeds })}
               onSpotClick={(spot) => setSelectedId(spot.id === selectedId ? null : spot.id)}
