@@ -1,6 +1,6 @@
 # 0033. Umbrella numbering from the right, per beach space
 
-- Status: Proposed (owner request, 2026-12-01)
+- Status: Accepted (owner, 2026-12-01)
 - Date: 2026-12-01
 - Amends: [ADR 0004](0004-booking-model.md) (position counts from the left)
 
