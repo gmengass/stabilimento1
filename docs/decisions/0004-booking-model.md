@@ -2,6 +2,7 @@
 
 - Status: Accepted (on merge of this PR)
 - Date: 2026-11-10
+- Amended by: [ADR 0033](0033-numbering-direction.md) (a space can count positions from the right)
 
 ## Context
 - Spots are booked by the **full day**, for **several consecutive days**, or for the **whole
@@ -25,7 +26,8 @@
   - `sunbed`: a standalone sunbed position with no umbrella. Supported, but none at launch.
 - Each spot has a line and a position number, so it can be drawn on the map.
 - **Position** counts from the left when facing the sea: position 1 is the leftmost spot in
-  every line. The map is drawn the same way (sea at the top, line 1 nearest to it).
+  every line. The map is drawn the same way (sea at the top, line 1 nearest to it). A space can
+  count from the right instead ([ADR 0033](0033-numbering-direction.md)).
 - **Umbrella number** (what staff and customers call it): by default `line × 100 + position`,
   e.g. line 1 = 101, 102…; line 2 = 201… It is a default, not a database rule: `spot.number`
   stays free (unique per area) so odd numbers on the real beach can be kept. Lines therefore
