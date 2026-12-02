@@ -7,13 +7,26 @@ test.use({ storageState: ADMIN_STATE });
 
 const t = itMessages.beachSetup;
 
-function tileX(page: Page, number: string) {
+function tileBox(page: Page, number: string) {
   const label = page.locator("span[aria-hidden]", { hasText: new RegExp(`^${number}$`) });
   return page
     .getByTestId("beach-map")
     .locator("ol button", { has: label })
     .first()
-    .evaluate((el) => el.getBoundingClientRect().x);
+    .evaluate((el) => {
+      const { x, y } = el.getBoundingClientRect();
+      return { x, y };
+    });
+}
+
+async function tileX(page: Page, number: string) {
+  return (await tileBox(page, number)).x;
+}
+
+/** The line's tiles stay on one row (#138 drew them as a staircase). */
+async function expectOneRow(page: Page) {
+  const ys = await Promise.all(["101", "102", "103"].map(async (n) => (await tileBox(page, n)).y));
+  expect(new Set(ys).size).toBe(1);
 }
 
 async function pick(page: Page, label: string) {
@@ -36,6 +49,7 @@ test("an admin numbers a space from the right, and the map draws 101 on the righ
     await expect(page.getByRole("button", { name: t.addUmbrellasLeft }).first()).toBeVisible();
     await page.goto(areaUrl ?? "/");
     expect(await tileX(page, "101")).toBeGreaterThan(await tileX(page, "102"));
+    await expectOneRow(page);
     await page.reload();
     expect(await tileX(page, "101")).toBeGreaterThan(await tileX(page, "102"));
   } finally {

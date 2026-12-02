@@ -8,6 +8,9 @@ Needs migration `0019` (adds one column; rollback drops it).
 - Beach settings: each beach space can number its umbrellas from the right. Pick "Numero 1 a
   destra" under Numerazione and the map draws 101, 201… at the right-hand end of each line.
   Umbrella numbers and bookings don't change; the change shows in the activity list (ADR 0033).
+### Fixed
+- Map: a space numbered from the right drew each umbrella of a line on a row of its own, as a
+  staircase; each line is one row again.
 
 ## [0.19.3] - 2026-11-30
 Update with `scripts/update.sh v0.19.3` (no migration; no new APK).
