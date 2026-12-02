@@ -89,8 +89,8 @@ Each item ships something staff can use on the box.
   2026-11-24)
 - [ ] Regular-customer history (who had which spot last season)
 - [x] Umbrella numbering from the right, set per beach space (owner, 2026-12-01, ADR 0033)
-- [ ] Walkways: a path one umbrella wide in chosen lines, numbers skip it; add, change, remove
-  (owner, 2026-12-01, ADR 0034)
+- [x] Walkways: a path one umbrella wide in chosen lines, numbers skip it; add, change, remove
+  (owner, 2026-12-01, ADR 0034, PR #142)
 - [ ] Reports for the admin
 - [ ] Remote access via Tailscale: box setup, `.env` addresses, RUNBOOK steps (ADR 0003, ADR 0011)
 

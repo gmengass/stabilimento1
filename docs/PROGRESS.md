@@ -1,14 +1,14 @@
 # Progress
 > Rewritten (not appended) at every `/wrap-up`. Keep under 40 lines. Git history keeps old versions.
 ## Current state
-- `v0.19.3` tagged 2026-11-30 and deployed on the box (owner, 2026-12-01). Also deployed: `v0.19.2` (new APK), `v0.19.1`, `v0.19.0`, `v0.18.7`, `v0.18.6`, `v0.18.4`, `v0.18.3`. `v0.18.5`: docs-only, tagged by mistake. No backups on the box yet.
-  Merged since, not tagged: #137 (Gradle 9.9.2), #139 (release docs), #138 (numbering from the right, migration 0019). Merged: #141 (right-numbered lines drew as a staircase). #140 closed (superseded by #142). Open: #142 `feat/walkways` (ADR 0034, migration 0020).
+- `v0.20.0` to be tagged by the owner on the #142 merge (`87f55ff`): numbering from the right (#138, migration 0019), walkways (#142, migration 0020, ADR 0034), staircase fix (#141). No new APK.
+  Deployed on the box: `v0.19.3` (owner, 2026-12-01). Also deployed: `v0.19.2` (new APK), `v0.19.1`, `v0.19.0`, `v0.18.7`, `v0.18.6`, `v0.18.4`, `v0.18.3`. `v0.18.5`: docs-only, tagged by mistake. No backups on the box yet.
 ## Done this session
-- #141: each map line stays on one row when numbered from the right (unit test + numbering e2e row check).
-- #142 `feat/walkways`: walkways one umbrella wide per space (table `walkway`, add/change/remove in Impostazioni spiaggia, sand cells on the map, numbers skip them, activity entries). Umbrellas under a walkway are retired (`spot.retired_at`), not deleted; only bookings from today on block (owner, 2026-12-02). Removing the last line trims walkways. Security agent: no findings.
-- Last full counts: 1683 unit/integration pass; 151 e2e (2026-12-02, clean database).
+- #141: each map line stays on one row when numbered from the right. #140 closed (superseded by #142).
+- #142 `feat/walkways`: walkways one umbrella wide per space (add/change/remove in Impostazioni spiaggia, sand cells on the map, numbers skip them, activity entries). Umbrellas under a walkway are retired (`spot.retired_at`), not deleted; only bookings from today on block, listed in the form (owner, 2026-12-02). Two reviews, findings fixed; security: no findings.
+- Release docs for v0.20.0. Last full counts: 1683 unit/integration pass; 151 e2e (2026-12-02, clean database).
 ## Next up
-1. Owner: merge #142 (ADR 0034 accepted 2026-12-02: umbrellas under a walkway are retired; only bookings from today on block), tag `v0.20.0` (migrations 0019, 0020) and deploy.
+1. Owner: tag `v0.20.0` on `main` after this PR; run `scripts/update.sh v0.20.0` on the test box (stabilimento.local) and try a walkway there, then on the club box.
 2. Regular-customer history (`feat/customer-history`, Milestone 2, unblocked). Cabins (`feat/cabins`) still need the owner's description (how many, day or season, tied to an umbrella?).
 3. Owner: GDPR retention and phone masking. On hold (owner, 2026-11-27): backups (RUNBOOK; delete `feat/backups`), the till's make and model.
 ## Open questions
