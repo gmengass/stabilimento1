@@ -223,6 +223,16 @@ export interface Verification {
   value: string;
 }
 
+export interface Walkway {
+  area_id: number;
+  created_at: Generated<Timestamp>;
+  from_line: number;
+  id: Generated<number>;
+  position: number;
+  to_line: number;
+  updated_at: Generated<Timestamp>;
+}
+
 export interface DB {
   account: Account;
   acting_staff: ActingStaff;
@@ -241,4 +251,5 @@ export interface DB {
   user: User;
   venue: Venue;
   verification: Verification;
+  walkway: Walkway;
 }

@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { BeachMap, type SpotView } from "@/components/beach-map";
 import type { MapLine, MapSpot } from "@/lib/beach/layout";
+import type { WalkwaySpan } from "@/lib/beach/walkway-cells";
 import type { Occupant } from "@/lib/booking/bookings";
 import type { OpenSeason } from "@/lib/booking/seasons";
 import { tileExtras } from "@/lib/booking/tile-extras";
@@ -31,6 +32,8 @@ interface Props {
   lines: MapLine[];
   /** Position 1 on the right (ADR 0033). */
   numberedFromRight?: boolean;
+  /** Paths one umbrella wide (ADR 0034). */
+  walkways?: WalkwaySpan[];
   occupancy: Record<number, Occupant>;
   /** Season passes that gave this day back, by spot: free to book, or to give back. */
   released: Record<number, Occupant>;
@@ -55,6 +58,7 @@ export function BeachBoard({
   date,
   lines,
   numberedFromRight = false,
+  walkways = [],
   occupancy,
   released,
   noShows,
@@ -490,6 +494,7 @@ export function BeachBoard({
             areaName={areaName}
             lines={lines}
             numberedFromRight={numberedFromRight}
+            walkways={walkways}
             viewOf={viewOf}
             captionOf={(spot) =>
               (occupancy[spot.id] ?? noShows[spot.id] ?? released[spot.id])?.customerName

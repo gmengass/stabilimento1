@@ -151,7 +151,8 @@
     "markBooked": "B",
     "markSeason": "S",
     "markNoShow": "?",
-    "markCheckedIn": "✓"
+    "markCheckedIn": "✓",
+    "walkway": "Walkway"
   },
   "beachSetup": {
     "title": "Beach settings",
@@ -182,7 +183,11 @@
       "hasBookings": "Umbrellas that have bookings can't be removed.",
       "sunbedsInUse": "Some current or future bookings use more sunbeds than that on this umbrella.",
       "lastArea": "The beach needs at least one space.",
-      "tooManyAreas": "The club can have at most 10 beach spaces."
+      "tooManyAreas": "The club can have at most 10 beach spaces.",
+      "noSuchLine": "This space has no such line.",
+      "walkwayOverlap": "A walkway already takes this position in one of these lines.",
+      "tooManyWalkways": "A space can have at most 10 walkways.",
+      "walkwayBlocked": "These umbrellas have bookings and can't be removed: {numbers}."
     },
     "save": "Save",
     "saved": "Saved.",
@@ -215,7 +220,19 @@
     "numberingLeft": "Number 1 on the left, facing the sea",
     "numberingRight": "Number 1 on the right, facing the sea",
     "numberingDirectionHint": "Where each line starts: 101, 201… sit at this end. Only how the map is drawn changes; umbrella numbers and bookings stay the same.",
-    "stockHint": "How many the club owns for this beach space. The map shows how many are left each day, and staff are warned before a booking goes over. Leave blank to not track it."
+    "stockHint": "How many the club owns for this beach space. The map shows how many are left each day, and staff are warned before a booking goes over. Leave blank to not track it.",
+    "walkwaysTitle": "Walkways",
+    "walkwaysHint": "A walkway takes the place of one umbrella in some lines: position 10 from line 2 to 4 removes 210, 310 and 410, and the numbers skip it (209, walkway, 211). Moving or removing a walkway puts the umbrellas back.",
+    "walkwayNone": "No walkways in this space.",
+    "walkwayPosition": "Position",
+    "walkwayFromLine": "From line",
+    "walkwayToLine": "To line",
+    "walkwayLabel": "Walkway {n}",
+    "addWalkway": "Add walkway",
+    "removeWalkway": "Remove walkway",
+    "removeWalkwayYes": "Yes, remove the walkway",
+    "walkwayRemoved": "Removed: {numbers}.",
+    "walkwayRestored": "Put back: {numbers}."
   },
   "booking": {
     "newTitle": "New booking · {area}",
@@ -456,7 +473,10 @@
     "overStock": "{text} (over the stock)",
     "paid": "{user} marked {name} as paid ({spots})",
     "paidAt": "{user} marked {name} as paid ({spots}), suggested price {price}",
-    "unpaid": "{user} cleared the paid mark of {name} ({spots})"
+    "unpaid": "{user} cleared the paid mark of {name} ({spots})",
+    "beachWalkwayAdd": "{user} added a walkway in {area}: position {position}, lines {fromLine}–{toLine}",
+    "beachWalkwayMove": "{user} moved a walkway in {area}: now position {position}, lines {fromLine}–{toLine}",
+    "beachWalkwayRemove": "{user} removed the walkway in {area} at position {position}, lines {fromLine}–{toLine}"
   },
   "search": {
     "label": "Find a booking by name or phone",

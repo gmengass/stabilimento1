@@ -5,6 +5,7 @@ import { venueToday } from "@/i18n/format";
 import { areaSchema, createArea, defaultSpotNumber } from "./layout";
 import { MAX_AREAS, MAX_LINES, MAX_STOCK, MAX_SUNBEDS, MAX_UMBRELLAS_PER_LINE } from "./limits";
 import { singleLine } from "@/lib/text";
+import { coveredPositions, nextFreePositions } from "./walkway-cells";
 
 export type EditError =
   | "invalid"
@@ -16,17 +17,20 @@ export type EditError =
   | "hasBookings"
   | "sunbedsInUse"
   | "lastArea"
-  | "tooManyAreas";
+  | "tooManyAreas"
+  | "noSuchLine"
+  | "walkwayOverlap"
+  | "tooManyWalkways";
 
 export type EditResult = { ok: true } | { ok: false; error: EditError };
 
-type Tx = Transaction<DB>;
+export type Tx = Transaction<DB>;
 
 const fail = (error: EditError): EditResult => ({ ok: false, error });
 const done: EditResult = { ok: true };
 
 /** A database id: positive and within Postgres `integer`. */
-const id = z.coerce.number().int().positive().max(2_147_483_647);
+export const id = z.coerce.number().int().positive().max(2_147_483_647);
 
 const PG_UNIQUE_VIOLATION = "23505";
 const PG_FOREIGN_KEY_VIOLATION = "23503";
@@ -62,7 +66,7 @@ async function inVenue(
 }
 
 /** A change to one beach space (area) of the venue. */
-async function edit(
+export async function edit(
   db: Kysely<DB>,
   areaId: number,
   change: (tx: Tx, areaId: number) => Promise<EditResult>,
@@ -268,7 +272,7 @@ export async function setDefaultHold(
   return result.ok ? { ok: true, from, to } : result;
 }
 
-/** Inserts `umbrellas` default umbrellas after the line's last position. */
+/** Inserts `umbrellas` default umbrellas after the line's last position, skipping walkways. */
 async function appendUmbrellas(
   tx: Tx,
   areaId: number,
@@ -280,15 +284,17 @@ async function appendUmbrellas(
     .select((eb) => eb.fn.coalesce(eb.fn.max("position"), sql<number>`0`).as("last"))
     .where("line_id", "=", line.id)
     .executeTakeFirstOrThrow();
-  if (last + umbrellas > MAX_UMBRELLAS_PER_LINE) return fail("lineFull");
+  const covered = await coveredPositions(tx, areaId, line.number);
+  const positions = nextFreePositions(last, umbrellas, covered);
+  if (positions.at(-1)! > MAX_UMBRELLAS_PER_LINE) return fail("lineFull");
   await tx
     .insertInto("spot")
     .values(
-      Array.from({ length: umbrellas }, (_, i) => ({
+      positions.map((position) => ({
         area_id: areaId,
         line_id: line.id,
-        position: last + i + 1,
-        number: defaultSpotNumber(line.number, last + i + 1),
+        position,
+        number: defaultSpotNumber(line.number, position),
       })),
     )
     .execute();

@@ -13,7 +13,8 @@ import { testDatabaseUrl } from "./test-database";
 
 const NAME = "0018_setup_notify";
 const FENCE = "setup_test_fence";
-const WATCHED = ["area", "area_line", "price", "season", "spot", "venue"];
+/** `walkway` since 0020 (ADR 0034). */
+const WATCHED = ["area", "area_line", "price", "season", "spot", "venue", "walkway"];
 const TODAY = "2027-06-20";
 const ANNA = "u-anna";
 

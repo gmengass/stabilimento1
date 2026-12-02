@@ -16,6 +16,7 @@ import {
 } from "./layout-editor";
 import { PageMain } from "@/components/page-main";
 import { BeachSetupForm } from "./setup-form";
+import { WalkwaysForm } from "./walkways-form";
 import { LiveNotice } from "@/components/live-notice";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -61,6 +62,11 @@ export default async function BeachSetupPage(props: PageProps<"/admin/beach">) {
           <div key={beach.areaId} className="flex flex-col gap-4">
             <CurrentAreaForm areaId={beach.areaId} name={beach.areaName} />
             <NumberingForm areaId={beach.areaId} fromRight={beach.numberedFromRight} />
+            <WalkwaysForm
+              areaId={beach.areaId}
+              walkways={beach.walkways}
+              lastLine={beach.lines.at(-1)?.number ?? 1}
+            />
             <StockForm
               areaId={beach.areaId}
               sunbeds={beach.sunbedStock}

@@ -160,3 +160,13 @@ export function UserIcon() {
     </Icon>
   );
 }
+
+/** A person walking: a walkway on the map (ADR 0034). */
+export function WalkIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <circle cx="13" cy="4" r="1" />
+      <path d="M7 21l3-4M16 21l-2-4-3-3 1-6M6 12l2-3 4-1 3 3 3 1" />
+    </Icon>
+  );
+}
