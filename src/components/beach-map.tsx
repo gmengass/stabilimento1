@@ -132,7 +132,12 @@ export function BeachMap({
                 return (
                   <li
                     key={spot.id}
-                    style={{ gridColumn: gridColumnOf(spot.position, columns, numberedFromRight) }}
+                    style={{
+                      gridColumn: gridColumnOf(spot.position, columns, numberedFromRight),
+                      // One row per line: without it, a tile placed left of the one before it
+                      // (numbered from the right) would wrap onto a new row.
+                      gridRow: 1,
+                    }}
                   >
                     <button
                       type="button"
