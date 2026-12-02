@@ -15,7 +15,8 @@ Draft milestones below. Adjust them after PROJECT_BRIEF.md is filled in.
 - [x] Interface languages: Italian + English, switchable anytime incl. after login (ADR 0005;
       after login the switcher is in the user menu, ADR 0009)
 - [x] Auth (log in, roles, staff accounts) (ADR 0007)
-- [x] Umbrella numbering: line × 100 + position, position 1 = leftmost facing the sea (ADR 0004)
+- [x] Umbrella numbering: line × 100 + position, position 1 = leftmost facing the sea by
+      default (ADR 0004; from the right per space since v0.20.0, ADR 0033)
 - [x] Android app for club tablets: WebView wrapper that bundles the club's root certificate,
       built on the box by `scripts/build-android.sh`, screen pinning (ADR 0010);
       falls back to the box's Tailscale address off the club network (ADR 0011)
