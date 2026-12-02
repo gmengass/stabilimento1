@@ -1,8 +1,8 @@
 import type { Kysely } from "kysely";
 import { z } from "zod";
 import type { DB } from "@/db/types";
+import { venueToday } from "@/i18n/format";
 import { edit, id, type EditError, type Tx } from "./edit";
-import { defaultSpotNumber } from "./layout";
 import { MAX_LINES, MAX_UMBRELLAS_PER_LINE, MAX_WALKWAYS } from "./limits";
 import { cellsMinus, cellsOf, overlaps, type Cell, type WalkwaySpan } from "./walkway-cells";
 
@@ -14,12 +14,20 @@ export type WalkwayResult =
       from: WalkwaySpan | null;
       /** The walkway after the change; null when it was removed. */
       to: WalkwaySpan | null;
-      /** Umbrellas taken away from the cells it now covers. */
+      /** Umbrellas retired from the cells it now covers. */
       removed: number[];
-      /** Umbrellas put back in the cells it freed. */
+      /** Umbrellas back on the map in the cells it freed. */
       restored: number[];
     }
-  | { ok: false; error: EditError; blocked?: number[] };
+  | { ok: false; error: EditError; blocked?: BlockingBooking[] };
+
+/** A booking with days from today on, on an umbrella a walkway would cover. */
+export interface BlockingBooking {
+  number: number;
+  customerName: string;
+  startDate: string;
+  endDate: string;
+}
 
 type Failure = Extract<WalkwayResult, { ok: false }>;
 type Change = { ok: true; removed: number[]; restored: number[] } | Failure;
@@ -36,7 +44,7 @@ const addSchema = z.object({ areaId: id }).and(spanSchema);
 const updateSchema = z.object({ areaId: id, walkwayId: id }).and(spanSchema);
 const removeSchema = z.object({ areaId: id, walkwayId: id });
 
-const failWith = (error: EditError, blocked?: number[]): Failure =>
+const failWith = (error: EditError, blocked?: BlockingBooking[]): Failure =>
   blocked ? { ok: false, error, blocked } : { ok: false, error };
 
 async function areaName(tx: Tx, areaId: number): Promise<string> {
@@ -74,7 +82,7 @@ async function refuseSpan(
   return null;
 }
 
-/** The umbrellas in these cells of the space, with their numbers. */
+/** The umbrellas on the map in these cells of the space, locked against new bookings. */
 async function spotsIn(tx: Tx, areaId: number, cells: Cell[]) {
   if (cells.length === 0) return [];
   return tx
@@ -82,6 +90,7 @@ async function spotsIn(tx: Tx, areaId: number, cells: Cell[]) {
     .innerJoin("area_line", "area_line.id", "spot.line_id")
     .select(["spot.id", "spot.number"])
     .where("spot.area_id", "=", areaId)
+    .where("spot.retired_at", "is", null)
     .where((eb) =>
       eb.or(
         cells.map((c) =>
@@ -89,86 +98,66 @@ async function spotsIn(tx: Tx, areaId: number, cells: Cell[]) {
         ),
       ),
     )
+    .orderBy("spot.id")
     .forUpdate()
     .execute();
 }
 
+/** Bookings holding days from `today` on these umbrellas, by umbrella and start. */
+async function bookingsFrom(tx: Tx, spotIds: number[], today: string): Promise<BlockingBooking[]> {
+  return tx
+    .selectFrom("spot_day")
+    .innerJoin("spot", "spot.id", "spot_day.spot_id")
+    .innerJoin("booking_spot", "booking_spot.id", "spot_day.booking_spot_id")
+    .innerJoin("booking", "booking.id", "booking_spot.booking_id")
+    .select([
+      "spot.number",
+      "booking.customer_name as customerName",
+      "booking.start_date as startDate",
+      "booking.end_date as endDate",
+    ])
+    .distinct()
+    .where("spot_day.spot_id", "in", spotIds)
+    .where("spot_day.date", ">=", today)
+    .orderBy("spot.number")
+    .orderBy("booking.start_date")
+    .execute();
+}
+
 /**
- * Takes the umbrellas out of the cells a walkway now covers. Refused, naming them, if any was
- * ever booked: bookings keep their history (ADR 0034).
+ * Retires the umbrellas in the cells a walkway now covers: off the map, their past bookings kept.
+ * Refused, listing them, while any has a booking with days from today on (ADR 0034).
  */
-async function cover(tx: Tx, areaId: number, cells: Cell[]): Promise<Change> {
+async function cover(tx: Tx, areaId: number, cells: Cell[], today: string): Promise<Change> {
   const spots = await spotsIn(tx, areaId, cells);
   if (spots.length === 0) return { ok: true, removed: [], restored: [] };
   const ids = spots.map((s) => s.id);
-  const booked = await tx
-    .selectFrom("booking_spot")
-    .select("spot_id")
-    .distinct()
-    .where("spot_id", "in", ids)
-    .execute();
-  if (booked.length > 0) {
-    const bookedIds = new Set(booked.map((b) => b.spot_id));
-    const blocked = spots.filter((s) => bookedIds.has(s.id)).map((s) => s.number);
-    return failWith(
-      "hasBookings",
-      blocked.sort((a, b) => a - b),
-    );
-  }
-  await tx.deleteFrom("spot").where("id", "in", ids).execute();
+  const blocking = await bookingsFrom(tx, ids, today);
+  if (blocking.length > 0) return failWith("futureBookings", blocking);
+  await tx.updateTable("spot").set({ retired_at: new Date() }).where("id", "in", ids).execute();
   return { ok: true, removed: spots.map((s) => s.number).sort((a, b) => a - b), restored: [] };
 }
 
-/** Each line of the space: its id and its last umbrella's position (0 when it has none). */
-async function lineEnds(
-  tx: Tx,
-  areaId: number,
-): Promise<Map<number, { id: number; last: number }>> {
+/** Puts back on the map the umbrellas a walkway retired in the cells it frees. */
+async function restore(tx: Tx, areaId: number, cells: Cell[]): Promise<number[]> {
+  if (cells.length === 0) return [];
   const rows = await tx
-    .selectFrom("area_line")
-    .leftJoin("spot", "spot.line_id", "area_line.id")
-    .select(["area_line.id", "area_line.number", (eb) => eb.fn.max("spot.position").as("last")])
-    .where("area_line.area_id", "=", areaId)
-    .groupBy(["area_line.id", "area_line.number"])
+    .updateTable("spot")
+    .set({ retired_at: null })
+    .from("area_line")
+    .whereRef("area_line.id", "=", "spot.line_id")
+    .where("spot.area_id", "=", areaId)
+    .where("spot.retired_at", "is not", null)
+    .where((eb) =>
+      eb.or(
+        cells.map((c) =>
+          eb.and([eb("area_line.number", "=", c.line), eb("spot.position", "=", c.position)]),
+        ),
+      ),
+    )
+    .returning("spot.number")
     .execute();
-  return new Map(rows.map((r) => [r.number, { id: r.id, last: r.last ?? 0 }]));
-}
-
-/**
- * Puts a default umbrella back in each freed cell that lies inside its line, or right after its
- * last umbrella (a walkway at the end of a line took that one), when that number is still free in
- * the space. `ends` is measured before the change. Answers the numbers put back (ADR 0034).
- */
-async function restore(
-  tx: Tx,
-  areaId: number,
-  cells: Cell[],
-  ends: Map<number, { id: number; last: number }>,
-): Promise<number[]> {
-  const restored: number[] = [];
-  for (const cell of cells) {
-    const line = ends.get(cell.line);
-    if (!line || line.last === 0 || cell.position > line.last + 1) continue;
-    const number = defaultSpotNumber(cell.line, cell.position);
-    const taken = await tx
-      .selectFrom("spot")
-      .select("id")
-      .where("area_id", "=", areaId)
-      .where((eb) =>
-        eb.or([
-          eb("number", "=", number),
-          eb.and([eb("line_id", "=", line.id), eb("position", "=", cell.position)]),
-        ]),
-      )
-      .executeTakeFirst();
-    if (taken) continue;
-    await tx
-      .insertInto("spot")
-      .values({ area_id: areaId, line_id: line.id, position: cell.position, number })
-      .execute();
-    restored.push(number);
-  }
-  return restored;
+  return rows.map((r) => r.number).sort((a, b) => a - b);
 }
 
 type Changed = Omit<Extract<WalkwayResult, { ok: true }>, "areaName">;
@@ -192,8 +181,12 @@ async function walkwayEdit(
   return result && !result.ok ? result : failWith(outcome.error);
 }
 
-/** Adds a walkway to a beach space, taking the umbrellas out of the cells it covers. */
-export async function addWalkway(db: Kysely<DB>, input: unknown): Promise<WalkwayResult> {
+/** Adds a walkway to a beach space, retiring the umbrellas in the cells it covers. */
+export async function addWalkway(
+  db: Kysely<DB>,
+  input: unknown,
+  today: string = venueToday(),
+): Promise<WalkwayResult> {
   const parsed = addSchema.safeParse(input);
   if (!parsed.success) return failWith("invalid");
   const { areaId, ...span } = parsed.data;
@@ -202,7 +195,7 @@ export async function addWalkway(db: Kysely<DB>, input: unknown): Promise<Walkwa
     if (others.length >= MAX_WALKWAYS) return failWith("tooManyWalkways");
     const refused = await refuseSpan(tx, area, span, others);
     if (refused) return failWith(refused);
-    const covered = await cover(tx, area, cellsOf(span));
+    const covered = await cover(tx, area, cellsOf(span), today);
     if (!covered.ok) return covered;
     await tx
       .insertInto("walkway")
@@ -218,10 +211,14 @@ export async function addWalkway(db: Kysely<DB>, input: unknown): Promise<Walkwa
 }
 
 /**
- * Moves, widens or narrows a walkway: umbrellas leave the cells it now covers and come back in the
- * cells it frees (ADR 0034).
+ * Moves, widens or narrows a walkway: umbrellas are retired in the cells it now covers and come
+ * back in the cells it frees (ADR 0034).
  */
-export async function updateWalkway(db: Kysely<DB>, input: unknown): Promise<WalkwayResult> {
+export async function updateWalkway(
+  db: Kysely<DB>,
+  input: unknown,
+  today: string = venueToday(),
+): Promise<WalkwayResult> {
   const parsed = updateSchema.safeParse(input);
   if (!parsed.success) return failWith("invalid");
   const { areaId, walkwayId, ...span } = parsed.data;
@@ -237,20 +234,19 @@ export async function updateWalkway(db: Kysely<DB>, input: unknown): Promise<Wal
     const others = all.filter((w) => w.id !== walkwayId);
     const refused = await refuseSpan(tx, area, span, others);
     if (refused) return failWith(refused);
-    const ends = await lineEnds(tx, area);
-    const covered = await cover(tx, area, cellsMinus(cellsOf(span), cellsOf(from)));
+    const covered = await cover(tx, area, cellsMinus(cellsOf(span), cellsOf(from)), today);
     if (!covered.ok) return covered;
     await tx
       .updateTable("walkway")
       .set({ position: span.position, from_line: span.fromLine, to_line: span.toLine })
       .where("id", "=", walkwayId)
       .execute();
-    const restored = await restore(tx, area, cellsMinus(cellsOf(from), cellsOf(span)), ends);
+    const restored = await restore(tx, area, cellsMinus(cellsOf(from), cellsOf(span)));
     return { ok: true, from, to: span, removed: covered.removed, restored };
   });
 }
 
-/** Removes a walkway, putting umbrellas back in the cells it covered where they fit. */
+/** Removes a walkway, putting back the umbrellas it retired. */
 export async function removeWalkway(db: Kysely<DB>, input: unknown): Promise<WalkwayResult> {
   const parsed = removeSchema.safeParse(input);
   if (!parsed.success) return failWith("invalid");
@@ -263,7 +259,7 @@ export async function removeWalkway(db: Kysely<DB>, input: unknown): Promise<Wal
       .returning(["position", "from_line as fromLine", "to_line as toLine"])
       .executeTakeFirst();
     if (!removed) return failWith("notFound");
-    const restored = await restore(tx, area, cellsOf(removed), await lineEnds(tx, area));
+    const restored = await restore(tx, area, cellsOf(removed));
     return { ok: true, from: removed, to: null, removed: [], restored };
   });
 }

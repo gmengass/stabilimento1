@@ -2,17 +2,17 @@
 > Rewritten (not appended) at every `/wrap-up`. Keep under 40 lines. Git history keeps old versions.
 ## Current state
 - `v0.19.3` tagged 2026-11-30 and deployed on the box (owner, 2026-12-01). Also deployed: `v0.19.2` (new APK), `v0.19.1`, `v0.19.0`, `v0.18.7`, `v0.18.6`, `v0.18.4`, `v0.18.3`. `v0.18.5`: docs-only, tagged by mistake. No backups on the box yet.
-  Merged since, not tagged: #137 (Gradle 9.9.2), #139 (release docs), #138 (numbering from the right, migration 0019). Open: #140 (docs drift), #141 `fix/numbering-rows` (#138 drew right-numbered lines as a staircase: merge before tagging), `feat/walkways` (ADR 0034 Proposed, migration 0020).
+  Merged since, not tagged: #137 (Gradle 9.9.2), #139 (release docs), #138 (numbering from the right, migration 0019). Merged: #141 (right-numbered lines drew as a staircase). #140 closed (superseded by #142). Open: #142 `feat/walkways` (ADR 0034, migration 0020).
 ## Done this session
 - #141: each map line stays on one row when numbered from the right (unit test + numbering e2e row check).
-- `feat/walkways`: walkways one umbrella wide per space (table `walkway`, add/change/remove in Impostazioni spiaggia, sand cells on the map, numbers skip them, activity entries). Reviewer fixes: last umbrella restored at line ends; removing the last line trims walkways. Security agent: no findings.
-- Last full counts: 1676 unit/integration pass; 151 e2e (2026-12-02, clean database).
+- #142 `feat/walkways`: walkways one umbrella wide per space (table `walkway`, add/change/remove in Impostazioni spiaggia, sand cells on the map, numbers skip them, activity entries). Umbrellas under a walkway are retired (`spot.retired_at`), not deleted; only bookings from today on block (owner, 2026-12-02). Removing the last line trims walkways. Security agent: no findings.
+- Last full counts: 1680 unit/integration pass; 151 e2e (2026-12-02, clean database).
 ## Next up
-1. Owner: accept ADR 0034 (booked umbrellas, even past or cancelled, block a walkway), then merge #141, #140 and the walkways PR; tag `v0.20.0` (migrations 0019, 0020) and deploy.
+1. Owner: merge #142 (ADR 0034 accepted 2026-12-02: umbrellas under a walkway are retired; only bookings from today on block), tag `v0.20.0` (migrations 0019, 0020) and deploy.
 2. Regular-customer history (`feat/customer-history`, Milestone 2, unblocked). Cabins (`feat/cabins`) still need the owner's description (how many, day or season, tied to an umbrella?).
 3. Owner: GDPR retention and phone masking. On hold (owner, 2026-11-27): backups (RUNBOOK; delete `feat/backups`), the till's make and model.
 ## Open questions
-- Walkways: hide booked umbrellas under a walkway instead of refusing (ADR 0034 alternative)? A walkway one past a line's end adds an umbrella when removed.
+- Walkways: a past date's map and counts show today's layout (retired umbrellas hidden on every date).
 - Themes: with a panel open on a 1280px tablet the map scrolls sideways, and tiles reflow when the panel opens (a quick second tap can miss); fixed track widths? Theme the activity list's "Ripristina" buttons? Day colours on the date bar in Light/Dark too? Remove Light/Dark later? Android full brightness in sun themes (APK rebuild)?
 - Till (fiscal receipts): can the app send each sale to the club's registered till (RT) on the local network? Needs the till's make and model (owner).
 - Prices next: refunds on cancelled bookings; a paid badge on map tiles (ADR 0017/0031); a payment PIN (ADR 0025); cabins (roadmap item).

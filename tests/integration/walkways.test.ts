@@ -14,6 +14,9 @@ import {
 import { loadBeach, setupBeach } from "@/lib/beach/layout";
 import { addWalkway, removeWalkway, updateWalkway } from "@/lib/beach/walkways";
 import { cancelBooking, createBooking } from "@/lib/booking/bookings";
+import { loadDayCounts } from "@/lib/booking/counts";
+import { suggestQuickBook } from "@/lib/booking/quick-book";
+import { undoEntry } from "@/lib/booking/undo";
 import { testDatabaseUrl } from "./test-database";
 
 let db: Kysely<DB>;
@@ -77,6 +80,20 @@ async function book(number: number): Promise<number> {
   return result.bookingId;
 }
 
+/** Before the booking in `book`: it is in the future. After it: in the past. */
+const BEFORE = "2027-07-01";
+const AFTER = "2027-08-01";
+
+async function retired(number: number): Promise<boolean> {
+  const row = await db
+    .selectFrom("spot")
+    .select("retired_at")
+    .where("area_id", "=", areaId)
+    .where("number", "=", number)
+    .executeTakeFirstOrThrow();
+  return row.retired_at !== null;
+}
+
 const range = (from: number, to: number, skip: number[] = []) =>
   Array.from({ length: to - from + 1 }, (_, i) => from + i).filter((n) => !skip.includes(n));
 
@@ -104,17 +121,42 @@ describe("addWalkway (ADR 0034)", () => {
     expect(await line(1)).toEqual(range(101, 112));
   });
 
-  it("is refused, naming them, when an umbrella in its cells was ever booked", async () => {
+  it("is refused, listing them, while an umbrella has a booking from today on", async () => {
     await book(310);
-    const cancelled = await book(410);
-    expect((await cancelBooking(db, USER, { bookingId: cancelled })).ok).toBe(true);
-    expect(await addWalkway(db, { areaId, position: 10, fromLine: 2, toLine: 4 })).toEqual({
+    expect(await addWalkway(db, { areaId, position: 10, fromLine: 2, toLine: 4 }, BEFORE)).toEqual({
       ok: false,
-      error: "hasBookings",
-      blocked: [310, 410],
+      error: "futureBookings",
+      blocked: [
+        { number: 310, customerName: "Rossi", startDate: "2027-07-10", endDate: "2027-07-10" },
+      ],
     });
     expect(await line(2)).toEqual(range(201, 212));
     expect(await walkways()).toEqual([]);
+  });
+
+  it("retires an umbrella with past bookings: off the map, its booking kept", async () => {
+    const bookingId = await book(310);
+    expect(
+      await addWalkway(db, { areaId, position: 10, fromLine: 2, toLine: 4 }, AFTER),
+    ).toMatchObject({ ok: true, removed: [210, 310, 410] });
+    expect(await line(3)).toEqual(range(301, 312, [310]));
+    expect(await retired(310)).toBe(true);
+    const kept = await db
+      .selectFrom("booking_spot")
+      .innerJoin("spot", "spot.id", "booking_spot.spot_id")
+      .select("spot.number")
+      .where("booking_spot.booking_id", "=", bookingId)
+      .execute();
+    expect(kept).toEqual([{ number: 310 }]);
+  });
+
+  it("a cancelled booking doesn't block", async () => {
+    const bookingId = await book(310);
+    expect((await cancelBooking(db, USER, { bookingId })).ok).toBe(true);
+    expect(await addWalkway(db, { areaId, position: 10, fromLine: 2, toLine: 4 })).toMatchObject({
+      ok: true,
+      removed: [210, 310, 410],
+    });
   });
 
   it("refuses a second walkway on a cell already covered, but not beside it", async () => {
@@ -218,11 +260,11 @@ describe("updateWalkway (ADR 0034)", () => {
     ).toMatchObject({ ok: true, removed: [110, 210], restored: [] });
   });
 
-  it("is refused without a change when the new cells hold a booked umbrella", async () => {
+  it("is refused without a change when the new cells hold a future booking", async () => {
     await book(312);
     expect(
-      await updateWalkway(db, { areaId, walkwayId, position: 12, fromLine: 2, toLine: 4 }),
-    ).toEqual({ ok: false, error: "hasBookings", blocked: [312] });
+      await updateWalkway(db, { areaId, walkwayId, position: 12, fromLine: 2, toLine: 4 }, BEFORE),
+    ).toMatchObject({ ok: false, error: "futureBookings", blocked: [{ number: 312 }] });
     expect(await line(3)).toEqual(range(301, 312, [310]));
     expect(await walkways()).toEqual([{ id: walkwayId, position: 10, fromLine: 2, toLine: 4 }]);
   });
@@ -265,31 +307,30 @@ describe("removeWalkway (ADR 0034)", () => {
     expect(await walkways()).toEqual([]);
   });
 
-  it("leaves a cell empty when its number went to another umbrella", async () => {
-    await addWalkway(db, { areaId, position: 10, fromLine: 2, toLine: 4 });
+  it("puts back the same umbrella, with its id and past bookings", async () => {
+    await book(310);
+    const before = await spotId(310);
+    await addWalkway(db, { areaId, position: 10, fromLine: 2, toLine: 4 }, AFTER);
     const walkwayId = (await walkways())[0].id;
-    const renumbered = await updateSpot(db, {
-      areaId,
-      spotId: await spotId(211),
-      number: 210,
-      includedSunbeds: 2,
-      maxSunbeds: 4,
-    });
-    expect(renumbered).toEqual({ ok: true });
     expect(await removeWalkway(db, { areaId, walkwayId })).toMatchObject({
       ok: true,
-      restored: [310, 410],
+      restored: [210, 310, 410],
     });
+    expect(await spotId(310)).toBe(before);
+    expect(await retired(310)).toBe(false);
   });
 
-  it("undoes a walkway on a line's last umbrella", async () => {
-    await addWalkway(db, { areaId, position: 12, fromLine: 2, toLine: 4 });
-    const walkwayId = (await walkways())[0].id;
-    expect(await removeWalkway(db, { areaId, walkwayId })).toMatchObject({
-      ok: true,
-      restored: [212, 312, 412],
-    });
-    expect(await line(4)).toEqual(range(401, 412));
+  it("keeps a retired umbrella's number: no other umbrella can take it", async () => {
+    await addWalkway(db, { areaId, position: 10, fromLine: 2, toLine: 4 });
+    expect(
+      await updateSpot(db, {
+        areaId,
+        spotId: await spotId(211),
+        number: 210,
+        includedSunbeds: 2,
+        maxSunbeds: 4,
+      }),
+    ).toEqual({ ok: false, error: "numberTaken" });
   });
 
   it("puts nothing back past the end of a line", async () => {
@@ -345,6 +386,52 @@ describe("walkways and the rest of the layout", () => {
     expect(booked !== covered).toBe(true);
     const spots = await line(3);
     expect(spots.includes(310)).toBe(booked);
+  });
+
+  it("a retired umbrella can't be booked, suggested or counted", async () => {
+    const id310 = await spotId(310);
+    await addWalkway(db, { areaId, position: 10, fromLine: 2, toLine: 4 });
+    const result = await createBooking(db, USER, {
+      customerName: "Rossi",
+      customerPhone: null,
+      startDate: "2027-07-10",
+      endDate: "2027-07-10",
+      spots: [{ spotId: id310, sunbeds: 2 }],
+    });
+    expect(result.ok).toBe(false);
+    const counts = await loadDayCounts(db, areaId, "2027-07-10");
+    expect(counts.umbrellas.total).toBe(45);
+    const suggested = await suggestQuickBook(
+      db,
+      {
+        areaId,
+        umbrellas: 12,
+        sunbeds: 24,
+        deckchairs: 0,
+        startDate: "2027-07-10",
+        endDate: "2027-07-10",
+      },
+      BEFORE,
+    );
+    const numbers = suggested.ok
+      ? suggested.suggestions.flatMap((s) => s.spots.map((x) => x.number))
+      : [];
+    expect(numbers).not.toContain(310);
+  });
+
+  it("undoing a cancel is refused when a walkway has retired its umbrella since", async () => {
+    const bookingId = await book(310);
+    expect((await cancelBooking(db, USER, { bookingId })).ok).toBe(true);
+    const cancelEntry = await db
+      .selectFrom("audit_log")
+      .select("id")
+      .orderBy("id", "desc")
+      .executeTakeFirstOrThrow();
+    await addWalkway(db, { areaId, position: 10, fromLine: 2, toLine: 4 });
+    // Today, as the cancel was: only today's entries can be undone (ADR 0024).
+    const undone = await undoEntry(db, { id: USER, role: "admin" }, { entryId: cancelEntry.id });
+    expect(undone).toMatchObject({ ok: false, error: "taken" });
+    expect(await retired(310)).toBe(true);
   });
 
   it("removing the space removes its walkways", async () => {

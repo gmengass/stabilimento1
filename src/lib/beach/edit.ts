@@ -20,7 +20,8 @@ export type EditError =
   | "tooManyAreas"
   | "noSuchLine"
   | "walkwayOverlap"
-  | "tooManyWalkways";
+  | "tooManyWalkways"
+  | "futureBookings";
 
 export type EditResult = { ok: true } | { ok: false; error: EditError };
 
@@ -411,6 +412,7 @@ export async function updateSpot(
       .where("id", "=", spotId)
       .where("area_id", "=", areaId)
       .where("kind", "=", "umbrella")
+      .where("retired_at", "is", null)
       .forUpdate()
       .executeTakeFirst();
     if (!spot) return fail("notFound");
@@ -449,6 +451,7 @@ export async function removeSpot(db: Kysely<DB>, input: unknown): Promise<EditRe
       .where("id", "=", parsed.data.spotId)
       .where("area_id", "=", areaId)
       .where("kind", "=", "umbrella")
+      .where("retired_at", "is", null)
       .returning("id")
       .executeTakeFirst();
     return removed ? done : fail("notFound");

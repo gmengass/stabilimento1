@@ -1,8 +1,9 @@
 import { sql, type Kysely } from "kysely";
 
 // Walkways (ADR 0034): a path one umbrella wide at one position, from one line to another, in a
-// beach space. Covered cells hold no umbrella. Open maps and admin pages hear of changes like any
-// other layout change (ADR 0019, ADR 0030).
+// beach space. Umbrellas under a walkway are retired (`spot.retired_at`), not deleted, so their
+// past bookings keep their history. Open maps and admin pages hear of changes like any other
+// layout change (ADR 0019, ADR 0030).
 
 export async function up(db: Kysely<unknown>): Promise<void> {
   await sql`create table walkway (
@@ -23,9 +24,11 @@ export async function up(db: Kysely<unknown>): Promise<void> {
   await sql`create trigger walkway_setup_changed
     after insert or update or delete or truncate on walkway
     for each statement execute function notify_setup_changed()`.execute(db);
+  await sql`alter table spot add column retired_at timestamptz`.execute(db);
 }
 
-/** Drops the walkways. Their cells stay empty; umbrellas can be added back by hand. */
+/** Drops the walkways and puts every retired umbrella back on the map. */
 export async function down(db: Kysely<unknown>): Promise<void> {
+  await sql`alter table spot drop column retired_at`.execute(db);
   await sql`drop table walkway`.execute(db);
 }

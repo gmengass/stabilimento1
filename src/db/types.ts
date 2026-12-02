@@ -174,6 +174,7 @@ export interface Spot {
   max_sunbeds: Generated<number>;
   number: number;
   position: number;
+  retired_at: Timestamp | null;
   updated_at: Generated<Timestamp>;
 }
 

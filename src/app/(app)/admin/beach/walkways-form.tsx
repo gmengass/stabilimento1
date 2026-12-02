@@ -1,7 +1,9 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition, type FormEvent } from "react";
+import { defaultLocale, isLocale } from "@/i18n/config";
+import { formatBookingDate } from "@/i18n/format";
 import type { MapWalkway } from "@/lib/beach/layout";
 import { MAX_UMBRELLAS_PER_LINE, MAX_WALKWAYS } from "@/lib/beach/limits";
 import type { WalkwayResult } from "@/lib/beach/walkways";
@@ -35,15 +37,35 @@ function useWalkwayEdit() {
 
 function WalkwayFeedback({ feedback }: { feedback: Feedback }) {
   const t = useTranslations("beachSetup");
+  const requested = useLocale();
+  const locale = isLocale(requested) ? requested : defaultLocale;
   if (!feedback) return null;
   if (!feedback.ok) {
-    const blocked = "blocked" in feedback ? feedback.blocked : undefined;
+    const blocked = "blocked" in feedback ? (feedback.blocked ?? []) : [];
+    const dates = (from: string, to: string) =>
+      from === to
+        ? formatBookingDate(from, locale)
+        : t("walkwayRange", {
+            from: formatBookingDate(from, locale),
+            to: formatBookingDate(to, locale),
+          });
     return (
-      <p role="alert" className="text-sm text-red-700 dark:text-red-400">
-        {blocked
-          ? t("errors.walkwayBlocked", { numbers: blocked.join(", ") })
-          : t(`errors.${feedback.error}`)}
-      </p>
+      <div role="alert" className="text-sm text-red-700 dark:text-red-400">
+        <p>{t(`errors.${feedback.error}`)}</p>
+        {blocked.length > 0 && (
+          <ul className="mt-1 list-disc pl-5" data-testid="walkway-blocking">
+            {blocked.map((b) => (
+              <li key={`${b.number}:${b.startDate}:${b.customerName}`}>
+                {t("walkwayBlocking", {
+                  number: b.number,
+                  name: b.customerName,
+                  dates: dates(b.startDate, b.endDate),
+                })}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     );
   }
   const parts = [t("saved")];

@@ -103,6 +103,7 @@ export async function loadBeach(db: Kysely<DB>, areaId?: number): Promise<BeachL
       "spot.max_sunbeds",
     ])
     .where("spot.area_id", "=", area.id)
+    .where("spot.retired_at", "is", null)
     .orderBy("area_line.number")
     .orderBy("spot.position")
     .execute();
