@@ -3,7 +3,14 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createDb, getDb } from "@/db/client";
 import { runMigrations } from "@/db/migrator";
 import type { DB } from "@/db/types";
-import { addArea, addUmbrellas, removeArea, updateSpot } from "@/lib/beach/edit";
+import {
+  addArea,
+  addUmbrellas,
+  removeArea,
+  removeLastLine,
+  setNumbering,
+  updateSpot,
+} from "@/lib/beach/edit";
 import { loadBeach, setupBeach } from "@/lib/beach/layout";
 import { addWalkway, removeWalkway, updateWalkway } from "@/lib/beach/walkways";
 import { cancelBooking, createBooking } from "@/lib/booking/bookings";
@@ -194,6 +201,14 @@ describe("updateWalkway (ADR 0034)", () => {
     expect(await walkways()).toEqual([{ id: walkwayId, position: 12, fromLine: 2, toLine: 4 }]);
   });
 
+  it("moves at the end of a line without losing the last umbrella", async () => {
+    await updateWalkway(db, { areaId, walkwayId, position: 11, fromLine: 2, toLine: 4 });
+    expect(
+      await updateWalkway(db, { areaId, walkwayId, position: 12, fromLine: 2, toLine: 4 }),
+    ).toMatchObject({ ok: true, removed: [212, 312, 412], restored: [211, 311, 411] });
+    expect(await line(2)).toEqual(range(201, 211));
+  });
+
   it("narrows and widens by lines", async () => {
     expect(
       await updateWalkway(db, { areaId, walkwayId, position: 10, fromLine: 3, toLine: 4 }),
@@ -267,6 +282,16 @@ describe("removeWalkway (ADR 0034)", () => {
     });
   });
 
+  it("undoes a walkway on a line's last umbrella", async () => {
+    await addWalkway(db, { areaId, position: 12, fromLine: 2, toLine: 4 });
+    const walkwayId = (await walkways())[0].id;
+    expect(await removeWalkway(db, { areaId, walkwayId })).toMatchObject({
+      ok: true,
+      restored: [212, 312, 412],
+    });
+    expect(await line(4)).toEqual(range(401, 412));
+  });
+
   it("puts nothing back past the end of a line", async () => {
     await addWalkway(db, { areaId, position: 14, fromLine: 1, toLine: 2 });
     const walkwayId = (await walkways())[0].id;
@@ -290,6 +315,36 @@ describe("walkways and the rest of the layout", () => {
     await addWalkway(db, { areaId, position: 13, fromLine: 2, toLine: 2 });
     expect(await addUmbrellas(db, { areaId, lineNumber: 2, umbrellas: 2 })).toEqual({ ok: true });
     expect(await line(2)).toEqual([...range(201, 212), 214, 215]);
+  });
+
+  it("removing the last line shortens walkways, and drops one left with no lines", async () => {
+    await addWalkway(db, { areaId, position: 10, fromLine: 2, toLine: 4 });
+    await addWalkway(db, { areaId, position: 5, fromLine: 4, toLine: 4 });
+    expect(await removeLastLine(db, { areaId, lineNumber: 4 })).toEqual({ ok: true });
+    expect(await walkways()).toEqual([
+      { id: expect.any(Number), position: 10, fromLine: 2, toLine: 3 },
+    ]);
+  });
+
+  it("works the same on a space numbered from the right (ADR 0033)", async () => {
+    await setNumbering(db, { areaId, numberedFromRight: true });
+    expect(await addWalkway(db, { areaId, position: 10, fromLine: 2, toLine: 4 })).toMatchObject({
+      ok: true,
+      removed: [210, 310, 410],
+    });
+    expect(await line(2)).toEqual(range(201, 212, [210]));
+  });
+
+  it("a booking racing a walkway: one of them wins, never both", async () => {
+    const [booking, walkway] = await Promise.allSettled([
+      book(310),
+      addWalkway(db, { areaId, position: 10, fromLine: 2, toLine: 4 }),
+    ]);
+    const booked = booking.status === "fulfilled";
+    const covered = walkway.status === "fulfilled" && walkway.value.ok;
+    expect(booked !== covered).toBe(true);
+    const spots = await line(3);
+    expect(spots.includes(310)).toBe(booked);
   });
 
   it("removing the space removes its walkways", async () => {

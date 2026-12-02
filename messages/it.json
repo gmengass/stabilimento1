@@ -475,8 +475,10 @@
     "paidAt": "{user} ha segnato {name} come pagato ({spots}), prezzo suggerito {price}",
     "unpaid": "{user} ha tolto il pagato a {name} ({spots})",
     "beachWalkwayAdd": "{user} ha aggiunto un passaggio in {area}: posizione {position}, file {fromLine}–{toLine}",
-    "beachWalkwayMove": "{user} ha spostato un passaggio in {area}: ora posizione {position}, file {fromLine}–{toLine}",
-    "beachWalkwayRemove": "{user} ha tolto il passaggio in {area} in posizione {position}, file {fromLine}–{toLine}"
+    "beachWalkwayMove": "{user} ha modificato un passaggio in {area}: ora posizione {position}, file {fromLine}–{toLine}",
+    "beachWalkwayRemove": "{user} ha tolto il passaggio in {area} in posizione {position}, file {fromLine}–{toLine}",
+    "beachWalkwayRemoved": "tolti {numbers}",
+    "beachWalkwayRestored": "rimessi {numbers}"
   },
   "search": {
     "label": "Cerca una prenotazione per nome o telefono",

@@ -123,13 +123,18 @@ export async function ActivityPanel({ entries, viewer }: Props) {
           });
         }
         if (Object.hasOwn(WALKWAY_KEYS, detail.what)) {
-          return t(WALKWAY_KEYS[detail.what as keyof typeof WALKWAY_KEYS], {
+          const text = t(WALKWAY_KEYS[detail.what as keyof typeof WALKWAY_KEYS], {
             user,
             area: String(detail.area),
             position: String(detail.position),
             fromLine: String(detail.fromLine),
             toLine: String(detail.toLine),
           });
+          const umbrellas = [
+            detail.removed ? t("beachWalkwayRemoved", { numbers: String(detail.removed) }) : "",
+            detail.restored ? t("beachWalkwayRestored", { numbers: String(detail.restored) }) : "",
+          ].filter(Boolean);
+          return umbrellas.length > 0 ? `${text} (${umbrellas.join("; ")})` : text;
         }
         if (detail.what === "setNumbering") {
           const key = detail.to === "right" ? "beachNumberingRight" : "beachNumberingLeft";

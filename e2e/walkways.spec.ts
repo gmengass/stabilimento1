@@ -65,6 +65,7 @@ test("an admin adds, moves and removes walkways, and the map shows them", async 
     expect(numbers).not.toContain("303");
     expect(numbers).toContain("204");
     await expect(page.getByTestId("walkway")).toHaveCount(2);
+    await expect(page.getByTestId("activity")).toContainText("203, 303");
 
     await page.goto(`/admin/beach?area=${id}`);
     const row = page.getByTestId("walkway-row").locator("form");

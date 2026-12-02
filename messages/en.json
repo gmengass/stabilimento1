@@ -475,8 +475,10 @@
     "paidAt": "{user} marked {name} as paid ({spots}), suggested price {price}",
     "unpaid": "{user} cleared the paid mark of {name} ({spots})",
     "beachWalkwayAdd": "{user} added a walkway in {area}: position {position}, lines {fromLine}–{toLine}",
-    "beachWalkwayMove": "{user} moved a walkway in {area}: now position {position}, lines {fromLine}–{toLine}",
-    "beachWalkwayRemove": "{user} removed the walkway in {area} at position {position}, lines {fromLine}–{toLine}"
+    "beachWalkwayMove": "{user} changed a walkway in {area}: now position {position}, lines {fromLine}–{toLine}",
+    "beachWalkwayRemove": "{user} removed the walkway in {area} at position {position}, lines {fromLine}–{toLine}",
+    "beachWalkwayRemoved": "removed {numbers}",
+    "beachWalkwayRestored": "put back {numbers}"
   },
   "search": {
     "label": "Find a booking by name or phone",

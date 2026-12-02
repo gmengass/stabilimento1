@@ -22,8 +22,12 @@
   transaction. It is refused, naming the umbrellas, if any of them was ever booked: umbrellas with
   bookings keep their history (no cascading deletes, as for "remove umbrella").
 - **Narrowing, moving or removing** a walkway puts an umbrella back in each cell it frees, with the
-  default number and sunbeds, when the cell is inside its line (not past the line's last
-  umbrella) and that number is free in the space. Cells it can't fill stay empty.
+  default number and sunbeds, when the cell is inside its line or right after its last umbrella
+  (measured before the change, so a walkway on a line's last umbrella gives it back), and that
+  number is free in the space. Cells it can't fill stay empty. Trade-off: a walkway placed exactly
+  one past a line's end adds an umbrella there when it goes.
+- Removing a space's last line shortens the walkways that reached it, and removes any left with
+  no line.
 - "Add umbrellas" skips positions covered by a walkway.
 - The map (staff map and admin layout editor) draws a covered cell as a sand-coloured path cell,
   in the grid column of its position, mirrored when the space is numbered from the right (ADR

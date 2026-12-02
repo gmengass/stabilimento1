@@ -119,22 +119,36 @@ async function cover(tx: Tx, areaId: number, cells: Cell[]): Promise<Change> {
   return { ok: true, removed: spots.map((s) => s.number).sort((a, b) => a - b), restored: [] };
 }
 
+/** Each line of the space: its id and its last umbrella's position (0 when it has none). */
+async function lineEnds(
+  tx: Tx,
+  areaId: number,
+): Promise<Map<number, { id: number; last: number }>> {
+  const rows = await tx
+    .selectFrom("area_line")
+    .leftJoin("spot", "spot.line_id", "area_line.id")
+    .select(["area_line.id", "area_line.number", (eb) => eb.fn.max("spot.position").as("last")])
+    .where("area_line.area_id", "=", areaId)
+    .groupBy(["area_line.id", "area_line.number"])
+    .execute();
+  return new Map(rows.map((r) => [r.number, { id: r.id, last: r.last ?? 0 }]));
+}
+
 /**
- * Puts a default umbrella back in each freed cell that lies inside its line (before the line's
- * last umbrella) and whose default number is still free in the space. Answers their numbers.
+ * Puts a default umbrella back in each freed cell that lies inside its line, or right after its
+ * last umbrella (a walkway at the end of a line took that one), when that number is still free in
+ * the space. `ends` is measured before the change. Answers the numbers put back (ADR 0034).
  */
-async function restore(tx: Tx, areaId: number, cells: Cell[]): Promise<number[]> {
+async function restore(
+  tx: Tx,
+  areaId: number,
+  cells: Cell[],
+  ends: Map<number, { id: number; last: number }>,
+): Promise<number[]> {
   const restored: number[] = [];
   for (const cell of cells) {
-    const line = await tx
-      .selectFrom("area_line")
-      .leftJoin("spot", "spot.line_id", "area_line.id")
-      .select(["area_line.id", (eb) => eb.fn.max("spot.position").as("last")])
-      .where("area_line.area_id", "=", areaId)
-      .where("area_line.number", "=", cell.line)
-      .groupBy("area_line.id")
-      .executeTakeFirst();
-    if (!line || line.last === null || cell.position > line.last) continue;
+    const line = ends.get(cell.line);
+    if (!line || line.last === 0 || cell.position > line.last + 1) continue;
     const number = defaultSpotNumber(cell.line, cell.position);
     const taken = await tx
       .selectFrom("spot")
@@ -223,6 +237,7 @@ export async function updateWalkway(db: Kysely<DB>, input: unknown): Promise<Wal
     const others = all.filter((w) => w.id !== walkwayId);
     const refused = await refuseSpan(tx, area, span, others);
     if (refused) return failWith(refused);
+    const ends = await lineEnds(tx, area);
     const covered = await cover(tx, area, cellsMinus(cellsOf(span), cellsOf(from)));
     if (!covered.ok) return covered;
     await tx
@@ -230,7 +245,7 @@ export async function updateWalkway(db: Kysely<DB>, input: unknown): Promise<Wal
       .set({ position: span.position, from_line: span.fromLine, to_line: span.toLine })
       .where("id", "=", walkwayId)
       .execute();
-    const restored = await restore(tx, area, cellsMinus(cellsOf(from), cellsOf(span)));
+    const restored = await restore(tx, area, cellsMinus(cellsOf(from), cellsOf(span)), ends);
     return { ok: true, from, to: span, removed: covered.removed, restored };
   });
 }
@@ -248,7 +263,7 @@ export async function removeWalkway(db: Kysely<DB>, input: unknown): Promise<Wal
       .returning(["position", "from_line as fromLine", "to_line as toLine"])
       .executeTakeFirst();
     if (!removed) return failWith("notFound");
-    const restored = await restore(tx, area, cellsOf(removed));
+    const restored = await restore(tx, area, cellsOf(removed), await lineEnds(tx, area));
     return { ok: true, from: removed, to: null, removed: [], restored };
   });
 }

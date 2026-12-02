@@ -343,9 +343,25 @@ export async function addUmbrellas(db: Kysely<DB>, input: unknown): Promise<Edit
 
 const removeLineSchema = z.object({ areaId: id, lineNumber: id });
 
+/** Walkways end at the space's last line: shortened, or removed if nothing is left (ADR 0034). */
+async function trimWalkways(tx: Tx, areaId: number, lastLine: number): Promise<void> {
+  await tx
+    .deleteFrom("walkway")
+    .where("area_id", "=", areaId)
+    .where("from_line", ">", lastLine)
+    .execute();
+  await tx
+    .updateTable("walkway")
+    .set({ to_line: lastLine })
+    .where("area_id", "=", areaId)
+    .where("to_line", ">", lastLine)
+    .execute();
+}
+
 /**
- * Removes the line furthest from the sea with all its umbrellas. Refused if any of them was
- * ever booked: bookings keep their history (no cascading deletes).
+ * Removes the line furthest from the sea with all its umbrellas, and shortens walkways that
+ * reached it. Refused if any of them was ever booked: bookings keep their history (no cascading
+ * deletes).
  */
 export async function removeLastLine(db: Kysely<DB>, input: unknown): Promise<EditResult> {
   const parsed = removeLineSchema.safeParse(input);
@@ -360,6 +376,7 @@ export async function removeLastLine(db: Kysely<DB>, input: unknown): Promise<Ed
     if (!line || line.number !== parsed.data.lineNumber) return fail("notFound");
     await tx.deleteFrom("spot").where("line_id", "=", line.id).execute();
     await tx.deleteFrom("area_line").where("id", "=", line.id).execute();
+    await trimWalkways(tx, areaId, line.number - 1);
     return done;
   });
 }
