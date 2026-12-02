@@ -119,7 +119,7 @@ describe.each(cases)("%s", (_name, action, operation) => {
 
   it("logs nothing when the change fails", async () => {
     actor.current = user("admin");
-    vi.mocked(operation).mockResolvedValueOnce({ ok: false, error: "invalid" } as never);
+    (operation as ReturnType<typeof vi.fn>).mockResolvedValueOnce({ ok: false, error: "invalid" });
     await expect(action({})).resolves.toMatchObject({ ok: false });
     expect(audit.writeEntry).not.toHaveBeenCalled();
   });

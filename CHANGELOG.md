@@ -3,8 +3,14 @@
 Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
-Needs migration `0019` (adds one column; rollback drops it).
+Needs migrations `0019` (adds one column) and `0020` (adds the `walkway` table); each has a
+rollback.
 ### Added
+- Beach settings: walkways. Under Passaggi, give a position and a range of lines: the walkway
+  takes that umbrella's place in each of those lines, so the numbers skip it (209, walkway, 211),
+  and the map draws a sand-coloured path there. Walkways can be changed, removed (the umbrellas
+  come back) and added, up to 10 per space; each change shows in the activity list. Umbrellas
+  that were ever booked can't go under a walkway (ADR 0034).
 - Beach settings: each beach space can number its umbrellas from the right. Pick "Numero 1 a
   destra" under Numerazione and the map draws 101, 201… at the right-hand end of each line.
   Umbrella numbers and bookings don't change; the change shows in the activity list (ADR 0033).

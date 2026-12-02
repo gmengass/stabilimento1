@@ -31,7 +31,7 @@ function renderMap(walkways: WalkwaySpan[], numberedFromRight = false) {
     lines,
     walkways,
     numberedFromRight,
-    viewOf: () => "free",
+    viewOf: () => "free" as const,
     captionOf: () => undefined,
     onSpotClick: () => {},
   });

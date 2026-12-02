@@ -139,7 +139,10 @@ export function BeachMap({
                   aria-hidden
                   data-testid="walkway"
                   title={t("walkway")}
-                  style={{ gridColumn: gridColumnOf(position, columns, numberedFromRight) }}
+                  style={{
+                    gridColumn: gridColumnOf(position, columns, numberedFromRight),
+                    gridRow: 1,
+                  }}
                   className="flex h-14 items-center justify-center rounded border-x-2 border-dashed border-amber-700 bg-amber-100 text-amber-800 sun:h-[4.5rem] dark:border-amber-500 dark:bg-amber-950 dark:text-amber-300"
                 >
                   <WalkIcon className="h-5 w-5" />

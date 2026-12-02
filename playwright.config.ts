@@ -18,7 +18,7 @@ export default defineConfig({
       name: "chromium",
       use: { ...devices["Desktop Chrome"] },
       dependencies: ["setup"],
-      testIgnore: /(phone|stock|area-menu|numbering)\.spec\.ts/,
+      testIgnore: /(phone|stock|area-menu|numbering|walkways)\.spec\.ts/,
     },
     {
       name: "phone",
@@ -51,6 +51,13 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"] },
       dependencies: ["chromium", "phone", "spaces", "stock"],
       testMatch: /numbering\.spec\.ts/,
+    },
+    {
+      // Adds and removes a beach space of its own, which changes the banner (ADR 0034).
+      name: "walkways",
+      use: { ...devices["Desktop Chrome"] },
+      dependencies: ["numbering"],
+      testMatch: /walkways\.spec\.ts/,
     },
   ],
   webServer: {
