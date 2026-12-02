@@ -22,7 +22,8 @@ const BEFORE = "0009_check_in";
 const LIVE_PREFIX = "0010_";
 const FENCE = "live_test_fence";
 
-/** Every table whose changes the map shows; `price` since 0017 (ADR 0029). */
+/** Every table whose changes the map shows; `price` since 0017 (ADR 0029), `walkway` since 0020
+ * (ADR 0034). */
 const WATCHED = [
   "area",
   "area_line",
@@ -35,6 +36,7 @@ const WATCHED = [
   "spot",
   "spot_day",
   "venue",
+  "walkway",
 ];
 
 const TRUNCATE = sql`truncate venue, area, area_line, spot, season, booking, booking_spot,

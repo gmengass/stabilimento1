@@ -5,7 +5,8 @@ import { useTranslations } from "next-intl";
 import type { MapLine, MapSpot } from "@/lib/beach/layout";
 import { statusMarkKey, type SpotView } from "@/lib/beach/status-mark";
 import { gridColumnOf } from "@/lib/beach/columns";
-import { WavesIcon } from "./icons";
+import { covers, type WalkwaySpan } from "@/lib/beach/walkway-cells";
+import { WalkIcon, WavesIcon } from "./icons";
 
 export type { SpotView };
 
@@ -78,12 +79,15 @@ interface Props {
   seaStart?: ReactNode;
   /** Position 1 on the right (ADR 0033). */
   numberedFromRight?: boolean;
+  /** Paths one umbrella wide (ADR 0034), drawn in the cells they cover. */
+  walkways?: WalkwaySpan[];
 }
 
 /**
  * The beach drawn as staff stand facing the sea (ADR 0004): sea at the top, line 1 nearest to
  * it, position 1 on the left, or on the right when the space is numbered from the right (ADR 0033).
- * Each spot sits in the grid column of its position, so gaps on the real beach stay visible.
+ * Each spot sits in the grid column of its position, so gaps on the real beach stay visible;
+ * cells covered by a walkway are drawn as sand (ADR 0034).
  */
 export function BeachMap({
   areaName,
@@ -95,9 +99,15 @@ export function BeachMap({
   onSpotClick,
   seaStart,
   numberedFromRight = false,
+  walkways = [],
 }: Props) {
   const t = useTranslations("map");
-  const columns = Math.max(1, ...lines.flatMap((line) => line.spots.map((s) => s.position)));
+  const pathCells = lines.map((line) => walkwayPositions(walkways, line.number));
+  const columns = Math.max(
+    1,
+    ...lines.flatMap((line) => line.spots.map((s) => s.position)),
+    ...pathCells.flat(),
+  );
   return (
     <div data-testid="beach-map" className="@container overflow-x-auto">
       <div className="inline-flex min-w-full flex-col gap-2">
@@ -114,7 +124,7 @@ export function BeachMap({
             <WavesIcon />
           </div>
         </div>
-        {lines.map((line) => (
+        {lines.map((line, index) => (
           <section key={line.number} aria-label={t("line", { number: line.number })}>
             <h2 className="mb-1 text-xs font-medium text-gray-600 dark:text-gray-400">
               {t("line", { number: line.number })}
@@ -123,6 +133,21 @@ export function BeachMap({
               className="grid gap-1"
               style={{ gridTemplateColumns: `repeat(${columns}, minmax(var(--tile-min), 1fr))` }}
             >
+              {pathCells[index].map((position) => (
+                <li
+                  key={`walkway-${position}`}
+                  aria-hidden
+                  data-testid="walkway"
+                  title={t("walkway")}
+                  style={{
+                    gridColumn: gridColumnOf(position, columns, numberedFromRight),
+                    gridRow: 1,
+                  }}
+                  className="flex h-14 items-center justify-center rounded border-x-2 border-dashed border-amber-700 bg-amber-100 text-amber-800 sun:h-[4.5rem] dark:border-amber-500 dark:bg-amber-950 dark:text-amber-300"
+                >
+                  <WalkIcon className="h-5 w-5" />
+                </li>
+              ))}
               {line.spots.map((spot) => {
                 const view = viewOf(spot);
                 const caption = captionOf(spot);
@@ -197,4 +222,9 @@ export function BeachMap({
       </div>
     </div>
   );
+}
+
+/** Positions in this line that a walkway covers. */
+function walkwayPositions(walkways: WalkwaySpan[], line: number): number[] {
+  return [...new Set(walkways.map((w) => w.position))].filter((p) => covers(walkways, line, p));
 }

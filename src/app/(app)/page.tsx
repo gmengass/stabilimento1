@@ -109,6 +109,7 @@ export default async function Home(props: PageProps<"/">) {
         date={date}
         lines={beach.lines}
         numberedFromRight={beach.numberedFromRight}
+        walkways={beach.walkways}
         occupancy={occupancy}
         released={released}
         noShows={noShows}

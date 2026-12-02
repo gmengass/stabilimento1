@@ -130,6 +130,8 @@ async function sunbedsFit(
       "in",
       spots.map((s) => s.spotId),
     )
+    // Retired under a walkway (ADR 0034): not bookable, as if it didn't exist.
+    .where("retired_at", "is", null)
     .orderBy("id");
   const rows = await (lock ? query.forShare() : query).execute();
   const max = new Map(rows.map((row) => [row.id, row.max_sunbeds]));

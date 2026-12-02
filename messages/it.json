@@ -151,7 +151,8 @@
     "markBooked": "P",
     "markSeason": "S",
     "markNoShow": "?",
-    "markCheckedIn": "✓"
+    "markCheckedIn": "✓",
+    "walkway": "Passaggio"
   },
   "beachSetup": {
     "title": "Impostazioni spiaggia",
@@ -182,7 +183,11 @@
       "hasBookings": "Gli ombrelloni con prenotazioni non si possono togliere.",
       "sunbedsInUse": "Alcune prenotazioni attuali o future usano più lettini di così su questo ombrellone.",
       "lastArea": "La spiaggia deve avere almeno uno spazio.",
-      "tooManyAreas": "Lo stabilimento può avere al massimo 10 spazi spiaggia."
+      "tooManyAreas": "Lo stabilimento può avere al massimo 10 spazi spiaggia.",
+      "noSuchLine": "Questa fila non c'è in questo spazio.",
+      "walkwayOverlap": "C'è già un passaggio in questa posizione su una di queste file.",
+      "tooManyWalkways": "Uno spazio può avere al massimo 10 passaggi.",
+      "futureBookings": "Questi ombrelloni hanno prenotazioni da oggi in poi: spostale su altri ombrelloni, poi aggiungi il passaggio."
     },
     "save": "Salva",
     "saved": "Salvato.",
@@ -215,7 +220,21 @@
     "numberingLeft": "Numero 1 a sinistra, guardando il mare",
     "numberingRight": "Numero 1 a destra, guardando il mare",
     "numberingDirectionHint": "Da dove parte ogni fila: 101, 201… stanno da questo lato. Cambia solo il disegno della mappa; numeri degli ombrelloni e prenotazioni restano uguali.",
-    "stockHint": "Quanti ne ha il lido per questo spazio. La mappa mostra quanti ne restano ogni giorno, e il personale viene avvisato prima che una prenotazione li superi. Lascia vuoto per non contarli."
+    "stockHint": "Quanti ne ha il lido per questo spazio. La mappa mostra quanti ne restano ogni giorno, e il personale viene avvisato prima che una prenotazione li superi. Lascia vuoto per non contarli.",
+    "walkwaysTitle": "Passaggi",
+    "walkwaysHint": "Un passaggio prende il posto di un ombrellone in alcune file: con posizione 10 dalla fila 2 alla 4 si tolgono dalla mappa 210, 310 e 410, e i numeri saltano (209, passaggio, 211). Le loro prenotazioni passate restano nello storico. Spostando o togliendo il passaggio, gli stessi ombrelloni tornano al loro posto.",
+    "walkwayNone": "Nessun passaggio in questo spazio.",
+    "walkwayPosition": "Posizione",
+    "walkwayFromLine": "Dalla fila",
+    "walkwayToLine": "Alla fila",
+    "walkwayLabel": "Passaggio {n}",
+    "addWalkway": "Aggiungi passaggio",
+    "removeWalkway": "Togli passaggio",
+    "removeWalkwayYes": "Sì, togli il passaggio",
+    "walkwayRemoved": "Tolti: {numbers}.",
+    "walkwayRestored": "Rimessi: {numbers}.",
+    "walkwayBlocking": "{number} · {name} · {dates}",
+    "walkwayRange": "{from} – {to}"
   },
   "booking": {
     "newTitle": "Nuova prenotazione · {area}",
@@ -456,7 +475,12 @@
     "overStock": "{text} (oltre la scorta)",
     "paid": "{user} ha segnato {name} come pagato ({spots})",
     "paidAt": "{user} ha segnato {name} come pagato ({spots}), prezzo suggerito {price}",
-    "unpaid": "{user} ha tolto il pagato a {name} ({spots})"
+    "unpaid": "{user} ha tolto il pagato a {name} ({spots})",
+    "beachWalkwayAdd": "{user} ha aggiunto un passaggio in {area}: posizione {position}, file {fromLine}–{toLine}",
+    "beachWalkwayMove": "{user} ha modificato un passaggio in {area}: ora posizione {position}, file {fromLine}–{toLine}",
+    "beachWalkwayRemove": "{user} ha tolto il passaggio in {area} in posizione {position}, file {fromLine}–{toLine}",
+    "beachWalkwayRemoved": "tolti {numbers}",
+    "beachWalkwayRestored": "rimessi {numbers}"
   },
   "search": {
     "label": "Cerca una prenotazione per nome o telefono",

@@ -10,6 +10,13 @@ interface Props {
   viewer: Viewer | null;
 }
 
+/** Activity text for each walkway change (ADR 0034). */
+const WALKWAY_KEYS = {
+  addWalkway: "beachWalkwayAdd",
+  updateWalkway: "beachWalkwayMove",
+  removeWalkway: "beachWalkwayRemove",
+} as const;
+
 /** Today's actions for the whole venue, with Undo where this viewer may use it (ADR 0024). */
 export async function ActivityPanel({ entries, viewer }: Props) {
   const t = await getTranslations("activity");
@@ -114,6 +121,20 @@ export async function ActivityPanel({ entries, viewer }: Props) {
             sunbeds: stockText(detail.toSunbeds),
             deckchairs: stockText(detail.toDeckchairs),
           });
+        }
+        if (Object.hasOwn(WALKWAY_KEYS, detail.what)) {
+          const text = t(WALKWAY_KEYS[detail.what as keyof typeof WALKWAY_KEYS], {
+            user,
+            area: String(detail.area),
+            position: String(detail.position),
+            fromLine: String(detail.fromLine),
+            toLine: String(detail.toLine),
+          });
+          const umbrellas = [
+            detail.removed ? t("beachWalkwayRemoved", { numbers: String(detail.removed) }) : "",
+            detail.restored ? t("beachWalkwayRestored", { numbers: String(detail.restored) }) : "",
+          ].filter(Boolean);
+          return umbrellas.length > 0 ? `${text} (${umbrellas.join("; ")})` : text;
         }
         if (detail.what === "setNumbering") {
           const key = detail.to === "right" ? "beachNumberingRight" : "beachNumberingLeft";

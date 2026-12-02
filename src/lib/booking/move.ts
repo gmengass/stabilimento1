@@ -178,7 +178,7 @@ async function checkTargets(
   const ids = [...new Set([...current.map((b) => b.spotId), ...moves.map((m) => m.toSpotId)])];
   const spots = await tx
     .selectFrom("spot")
-    .select(["id", "area_id", "max_sunbeds", "kind"])
+    .select(["id", "area_id", "max_sunbeds", "kind", "retired_at"])
     .where("id", "in", ids)
     .orderBy("id")
     .forShare()
@@ -190,7 +190,7 @@ async function checkTargets(
   const sunbedsOf = new Map(current.map((b) => [b.spotId, b.sunbeds]));
   for (const m of moves) {
     const spot = byId.get(m.toSpotId);
-    if (!spot || spot.area_id !== area || spot.kind !== "umbrella")
+    if (!spot || spot.area_id !== area || spot.kind !== "umbrella" || spot.retired_at)
       refuse({ ok: false, error: "invalid" });
     if ((sunbedsOf.get(m.fromSpotId) ?? 0) > spot!.max_sunbeds)
       refuse({ ok: false, error: "sunbeds" });

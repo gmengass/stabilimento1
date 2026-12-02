@@ -7,6 +7,8 @@ import { writeEntry, type Detail } from "@/lib/booking/audit";
 import * as edit from "@/lib/beach/edit";
 import type { EditResult } from "@/lib/beach/edit";
 import { setupBeach, type SetupResult } from "@/lib/beach/layout";
+import * as walkways from "@/lib/beach/walkways";
+import type { WalkwaySpan } from "@/lib/beach/walkway-cells";
 
 type Forbidden = { ok: false; error: "forbidden" };
 
@@ -117,4 +119,49 @@ export async function renameAreaAction(input: unknown): Promise<EditResult | For
 
 export async function removeAreaAction(input: unknown): Promise<EditResult | Forbidden> {
   return asAdmin("removeArea", () => edit.removeArea(getDb(), input));
+}
+
+/** The walkway and what happened to the umbrellas, for the activity list (ADR 0034). */
+function walkwayDetail(
+  span: WalkwaySpan,
+  { areaName, removed, restored }: Extract<walkways.WalkwayResult, { ok: true }>,
+): Detail {
+  return {
+    area: areaName,
+    position: span.position,
+    fromLine: span.fromLine,
+    toLine: span.toLine,
+    removed: removed.join(", "),
+    restored: restored.join(", "),
+  };
+}
+
+export async function addWalkwayAction(
+  input: unknown,
+): Promise<walkways.WalkwayResult | Forbidden> {
+  return asAdmin(
+    "addWalkway",
+    () => walkways.addWalkway(getDb(), input),
+    (result) => walkwayDetail(result.to!, result),
+  );
+}
+
+export async function updateWalkwayAction(
+  input: unknown,
+): Promise<walkways.WalkwayResult | Forbidden> {
+  return asAdmin(
+    "updateWalkway",
+    () => walkways.updateWalkway(getDb(), input),
+    (result) => walkwayDetail(result.to!, result),
+  );
+}
+
+export async function removeWalkwayAction(
+  input: unknown,
+): Promise<walkways.WalkwayResult | Forbidden> {
+  return asAdmin(
+    "removeWalkway",
+    () => walkways.removeWalkway(getDb(), input),
+    (result) => walkwayDetail(result.from!, result),
+  );
 }

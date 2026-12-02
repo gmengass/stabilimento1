@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { DB, SpotKind } from "@/db/types";
 import { MAX_LINES, MAX_UMBRELLAS_PER_LINE } from "./limits";
 import { singleLine } from "@/lib/text";
+import type { WalkwaySpan } from "./walkway-cells";
 
 /** Default umbrella number (ADR 0004): line × 100 + position, e.g. line 2, position 3 = 203. */
 export function defaultSpotNumber(line: number, position: number): number {
@@ -35,6 +36,12 @@ export interface BeachLayout {
   /** Position 1 is the rightmost spot facing the sea (ADR 0033). */
   numberedFromRight: boolean;
   lines: MapLine[];
+  /** Paths one umbrella wide, by position and lines (ADR 0034). */
+  walkways: MapWalkway[];
+}
+
+export interface MapWalkway extends WalkwaySpan {
+  id: number;
 }
 
 export interface AreaTab {
@@ -96,8 +103,17 @@ export async function loadBeach(db: Kysely<DB>, areaId?: number): Promise<BeachL
       "spot.max_sunbeds",
     ])
     .where("spot.area_id", "=", area.id)
+    .where("spot.retired_at", "is", null)
     .orderBy("area_line.number")
     .orderBy("spot.position")
+    .execute();
+
+  const walkways = await db
+    .selectFrom("walkway")
+    .select(["id", "position", "from_line as fromLine", "to_line as toLine"])
+    .where("area_id", "=", area.id)
+    .orderBy("position")
+    .orderBy("from_line")
     .execute();
 
   const lines = new Map<number, MapSpot[]>();
@@ -122,6 +138,7 @@ export async function loadBeach(db: Kysely<DB>, areaId?: number): Promise<BeachL
     areaName: area.name,
     numberedFromRight: area.numberedFromRight,
     lines: [...lines].map(([number, spots]) => ({ number, spots })),
+    walkways,
   };
 }
 

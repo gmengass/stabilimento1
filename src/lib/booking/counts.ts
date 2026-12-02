@@ -45,6 +45,7 @@ export async function loadDayCounts(
       ];
     })
     .where("spot.area_id", "=", areaId)
+    .where("spot.retired_at", "is", null)
     .executeTakeFirstOrThrow();
   return {
     umbrellas: { free: row.freeUmbrellas, total: row.umbrellas },

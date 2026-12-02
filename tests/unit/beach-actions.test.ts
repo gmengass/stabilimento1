@@ -1,9 +1,24 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { CurrentUser } from "@/lib/auth/session";
 
-const { actor, audit, layout, edit } = vi.hoisted(() => {
+const { actor, audit, layout, edit, walkways } = vi.hoisted(() => {
   const ok = () => vi.fn(async () => ({ ok: true as const }));
+  const span = { position: 10, fromLine: 2, toLine: 4 };
+  const walkwayOk = (from: typeof span | null, to: typeof span | null) =>
+    vi.fn(async () => ({
+      ok: true as const,
+      areaName: "Main",
+      from,
+      to,
+      removed: to ? [210, 310, 410] : [],
+      restored: from ? [212] : [],
+    }));
   return {
+    walkways: {
+      addWalkway: walkwayOk(null, span),
+      updateWalkway: walkwayOk({ ...span, position: 12 }, span),
+      removeWalkway: walkwayOk(span, null),
+    },
     actor: { current: null as CurrentUser | null },
     audit: { writeEntry: vi.fn(async () => 1) },
     layout: { setupBeach: ok() },
@@ -32,6 +47,7 @@ const { actor, audit, layout, edit } = vi.hoisted(() => {
 vi.mock("@/lib/auth/session", () => ({ readCurrentUser: vi.fn(async () => actor.current) }));
 vi.mock("@/lib/beach/layout", () => layout);
 vi.mock("@/lib/beach/edit", () => edit);
+vi.mock("@/lib/beach/walkways", () => walkways);
 vi.mock("@/lib/booking/audit", () => audit);
 vi.mock("@/db/client", () => ({ getDb: () => ({}) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -62,6 +78,9 @@ const cases = [
   ["addAreaAction", actions.addAreaAction, edit.addArea],
   ["renameAreaAction", actions.renameAreaAction, edit.renameArea],
   ["removeAreaAction", actions.removeAreaAction, edit.removeArea],
+  ["addWalkwayAction", actions.addWalkwayAction, walkways.addWalkway],
+  ["updateWalkwayAction", actions.updateWalkwayAction, walkways.updateWalkway],
+  ["removeWalkwayAction", actions.removeWalkwayAction, walkways.removeWalkway],
 ] as const;
 
 beforeEach(() => vi.clearAllMocks());
@@ -100,7 +119,7 @@ describe.each(cases)("%s", (_name, action, operation) => {
 
   it("logs nothing when the change fails", async () => {
     actor.current = user("admin");
-    vi.mocked(operation).mockResolvedValueOnce({ ok: false, error: "invalid" } as never);
+    (operation as ReturnType<typeof vi.fn>).mockResolvedValueOnce({ ok: false, error: "invalid" });
     await expect(action({})).resolves.toMatchObject({ ok: false });
     expect(audit.writeEntry).not.toHaveBeenCalled();
   });
@@ -162,5 +181,52 @@ describe("setNumberingAction", () => {
         detail: { what: "setNumbering", area: "Main", from: "left", to: "right" },
       },
     );
+  });
+});
+
+describe("walkway actions (ADR 0034)", () => {
+  const detail = (what: string, position: number, removed: string, restored: string) => ({
+    userId: "u1",
+    action: "beach",
+    detail: { what, area: "Main", position, fromLine: 2, toLine: 4, removed, restored },
+  });
+
+  it("logs the walkway it added and the umbrellas it took away", async () => {
+    actor.current = user("admin");
+    await actions.addWalkwayAction({});
+    expect(audit.writeEntry).toHaveBeenCalledWith(
+      {},
+      detail("addWalkway", 10, "210, 310, 410", ""),
+    );
+  });
+
+  it("logs where a walkway went, and the umbrellas both ways", async () => {
+    actor.current = user("admin");
+    await actions.updateWalkwayAction({});
+    expect(audit.writeEntry).toHaveBeenCalledWith(
+      {},
+      detail("updateWalkway", 10, "210, 310, 410", "212"),
+    );
+  });
+
+  it("logs the walkway it removed", async () => {
+    actor.current = user("admin");
+    await actions.removeWalkwayAction({});
+    expect(audit.writeEntry).toHaveBeenCalledWith({}, detail("removeWalkway", 10, "", "212"));
+  });
+
+  it("logs nothing for a refused change", async () => {
+    actor.current = user("admin");
+    walkways.addWalkway.mockResolvedValueOnce({
+      ok: false,
+      error: "hasBookings",
+      blocked: [310],
+    } as never);
+    await expect(actions.addWalkwayAction({})).resolves.toEqual({
+      ok: false,
+      error: "hasBookings",
+      blocked: [310],
+    });
+    expect(audit.writeEntry).not.toHaveBeenCalled();
   });
 });

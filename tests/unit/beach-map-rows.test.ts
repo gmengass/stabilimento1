@@ -21,17 +21,26 @@ const spot = (position: number) => ({
 afterEach(cleanup);
 
 describe("BeachMap rows", () => {
-  it.each([false, true])("keeps a line on one grid row (numbered from right: %s)", (fromRight) => {
-    const map = createElement(BeachMap, {
-      areaName: "Main",
-      lines: [{ number: 1, spots: [1, 2, 3].map(spot) }],
-      numberedFromRight: fromRight,
-      viewOf: () => "free" as const,
-      captionOf: () => undefined,
-      onSpotClick: () => {},
-    });
-    render(createElement(NextIntlClientProvider, { locale: "en", messages } as never, map));
-    const items = screen.getByTestId("beach-map").querySelectorAll("ol > li");
-    expect([...items].map((li) => (li as HTMLElement).style.gridRow)).toEqual(["1", "1", "1"]);
-  });
+  it.each([false, true])(
+    "keeps a line, walkway included, on one grid row (numbered from right: %s)",
+    (fromRight) => {
+      const map = createElement(BeachMap, {
+        areaName: "Main",
+        lines: [{ number: 1, spots: [1, 2, 3].map(spot) }],
+        numberedFromRight: fromRight,
+        walkways: [{ position: 4, fromLine: 1, toLine: 1 }],
+        viewOf: () => "free" as const,
+        captionOf: () => undefined,
+        onSpotClick: () => {},
+      });
+      render(createElement(NextIntlClientProvider, { locale: "en", messages } as never, map));
+      const items = screen.getByTestId("beach-map").querySelectorAll("ol > li");
+      expect([...items].map((li) => (li as HTMLElement).style.gridRow)).toEqual([
+        "1",
+        "1",
+        "1",
+        "1",
+      ]);
+    },
+  );
 });

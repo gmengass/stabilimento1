@@ -464,6 +464,7 @@ export function LayoutEditor({ beach }: { beach: BeachLayout }) {
               areaName={beach.areaName}
               lines={beach.lines}
               numberedFromRight={beach.numberedFromRight}
+              walkways={beach.walkways}
               viewOf={(spot) => (spot.id === selectedId ? "selected" : "free")}
               captionOf={(spot) => t("sunbedsCaption", { count: spot.includedSunbeds })}
               onSpotClick={(spot) => setSelectedId(spot.id === selectedId ? null : spot.id)}
