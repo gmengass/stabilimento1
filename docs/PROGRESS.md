@@ -6,7 +6,7 @@
 ## Done this session
 - #141: each map line stays on one row when numbered from the right (unit test + numbering e2e row check).
 - #142 `feat/walkways`: walkways one umbrella wide per space (table `walkway`, add/change/remove in Impostazioni spiaggia, sand cells on the map, numbers skip them, activity entries). Umbrellas under a walkway are retired (`spot.retired_at`), not deleted; only bookings from today on block (owner, 2026-12-02). Removing the last line trims walkways. Security agent: no findings.
-- Last full counts: 1680 unit/integration pass; 151 e2e (2026-12-02, clean database).
+- Last full counts: 1683 unit/integration pass; 151 e2e (2026-12-02, clean database).
 ## Next up
 1. Owner: merge #142 (ADR 0034 accepted 2026-12-02: umbrellas under a walkway are retired; only bookings from today on block), tag `v0.20.0` (migrations 0019, 0020) and deploy.
 2. Regular-customer history (`feat/customer-history`, Milestone 2, unblocked). Cabins (`feat/cabins`) still need the owner's description (how many, day or season, tied to an umbrella?).

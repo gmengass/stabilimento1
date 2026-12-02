@@ -223,13 +223,16 @@ async function takenSince(tx: Kysely<DB>, change: RecordedChange): Promise<Clash
     .orderBy("spot_day.date")
     .orderBy("spot.number")
     .execute();
-  const retired = await tx
+  // Share-locked, as a booking does: a walkway retiring one of them waits for this undo, or this
+  // undo waits for the walkway and then sees it retired.
+  const spots = await tx
     .selectFrom("spot")
-    .select(["id", "number"])
+    .select(["id", "number", "retired_at"])
     .where("id", "in", [...new Set(rebooked.map((day) => day.spotId))])
-    .where("retired_at", "is not", null)
+    .orderBy("id")
+    .forShare()
     .execute();
-  const retiredNumber = new Map(retired.map((s) => [s.id, s.number]));
+  const retiredNumber = new Map(spots.filter((s) => s.retired_at).map((s) => [s.id, s.number]));
   const underWalkway = rebooked
     .filter((day) => retiredNumber.has(day.spotId))
     .map((day) => ({ spotNumber: retiredNumber.get(day.spotId)!, date: day.date }));

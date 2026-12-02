@@ -15,6 +15,9 @@ import { loadBeach, setupBeach } from "@/lib/beach/layout";
 import { addWalkway, removeWalkway, updateWalkway } from "@/lib/beach/walkways";
 import { cancelBooking, createBooking } from "@/lib/booking/bookings";
 import { loadDayCounts } from "@/lib/booking/counts";
+import { moveBooking } from "@/lib/booking/move";
+import { createSeasonPass, releaseDays } from "@/lib/booking/passes";
+import { createSeason, listSeasons } from "@/lib/booking/seasons";
 import { suggestQuickBook } from "@/lib/booking/quick-book";
 import { undoEntry } from "@/lib/booking/undo";
 import { testDatabaseUrl } from "./test-database";
@@ -417,6 +420,68 @@ describe("walkways and the rest of the layout", () => {
       ? suggested.suggestions.flatMap((s) => s.spots.map((x) => x.number))
       : [];
     expect(numbers).not.toContain(310);
+  });
+
+  it("a booking can't be moved onto a retired umbrella", async () => {
+    const bookingId = await book(305);
+    const to310 = await spotId(310);
+    await addWalkway(db, { areaId, position: 10, fromLine: 2, toLine: 4 });
+    expect(
+      await moveBooking(db, USER, {
+        bookingId,
+        spots: [{ fromSpotId: await spotId(305), toSpotId: to310 }],
+      }),
+    ).toEqual({ ok: false, error: "invalid" });
+  });
+
+  it("a season pass with days given back still blocks: the holder can take them again", async () => {
+    await createSeason(db, { name: "Estate 2027", startDate: "2027-06-01", endDate: "2027-09-15" });
+    const seasonId = (await listSeasons(db))[0].id;
+    const pass = await createSeasonPass(
+      db,
+      USER,
+      {
+        seasonId,
+        startDate: "2027-06-01",
+        customerName: "Bianchi",
+        spots: [{ spotId: await spotId(310), sunbeds: 2 }],
+      },
+      "2027-05-01",
+    );
+    if (!pass.ok) throw new Error(`pass failed: ${pass.error}`);
+    const released = await releaseDays(
+      db,
+      USER,
+      { bookingId: pass.bookingId, startDate: "2027-07-01", endDate: "2027-09-15" },
+      "2027-05-01",
+    );
+    expect(released.ok).toBe(true);
+    // From 1 July every day left on 310 is one the holder gave back.
+    expect(
+      await addWalkway(db, { areaId, position: 10, fromLine: 2, toLine: 4 }, "2027-07-01"),
+    ).toMatchObject({ ok: false, error: "futureBookings", blocked: [{ number: 310 }] });
+  });
+
+  it("an undo racing a walkway: never a booking on a retired umbrella", async () => {
+    const bookingId = await book(310);
+    expect((await cancelBooking(db, USER, { bookingId })).ok).toBe(true);
+    const cancelEntry = await db
+      .selectFrom("audit_log")
+      .select("id")
+      .orderBy("id", "desc")
+      .executeTakeFirstOrThrow();
+    const [undone, walkway] = await Promise.all([
+      undoEntry(db, { id: USER, role: "admin" }, { entryId: cancelEntry.id }),
+      addWalkway(db, { areaId, position: 10, fromLine: 2, toLine: 4 }),
+    ]);
+    expect(undone.ok !== walkway.ok).toBe(true);
+    const days = await db
+      .selectFrom("spot_day")
+      .innerJoin("spot", "spot.id", "spot_day.spot_id")
+      .select("spot.retired_at")
+      .where("spot.number", "=", 310)
+      .execute();
+    expect(days.every((d) => d.retired_at === null)).toBe(true);
   });
 
   it("undoing a cancel is refused when a walkway has retired its umbrella since", async () => {

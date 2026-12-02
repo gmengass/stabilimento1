@@ -23,8 +23,9 @@
   book, bookings, moves and the day counts; its past bookings keep it, with its number, so history
   stays right. Its number stays taken in the space.
 - It is refused, listing them (umbrella, customer, dates), while any of those umbrellas has a
-  booking with days from today on: staff move those bookings first (ADR 0014 moves). Past and
-  cancelled bookings don't block. Undoing a change that would book a retired umbrella again is
+  booking with days from today on: staff move those bookings first ([ADR 0014](0014-moving-a-booking.md)). Past and
+  cancelled bookings don't block. Days a pass holder gave back still block (they can take them
+  again), and so does today's no-show: the walkway can wait until tomorrow. Undoing a change that would book a retired umbrella again is
   refused like a clash.
 - **Narrowing, moving or removing** a walkway puts back on the map the same umbrellas it retired in
   the cells it frees (same id, same number, history intact). It never creates umbrellas.
