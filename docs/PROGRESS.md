@@ -3,14 +3,14 @@
 ## Current state
 - `v0.19.3` tagged 2026-11-30 on the #135 merge (quick book on the sea band row #134, side panel level with the date bar #135), deployed on the box (owner, 2026-12-01).
   No migration, no new APK (APK as v0.19.2). Also deployed: `v0.19.2` (#130, new APK), `v0.19.1`, `v0.19.0`, `v0.18.7`, `v0.18.6`, `v0.18.4`, `v0.18.3`. `v0.18.5`: docs-only, tagged by mistake. No backups on the box yet.
-  After the tag: #137 (Gradle 9.9.2 in `/android`) merged; #136 (AGP 9.5.3) closed unmerged. Open: #138 `feat/numbering-direction`.
+  After the tag, merged and not yet tagged: #137 (Gradle 9.9.2 in `/android`), #139 (release docs), #138 (numbering from the right, migration 0019, ADR 0033): next tag `v0.20.0`. #136 (AGP 9.5.3) closed unmerged.
 ## Done this session
 - #134 (`feat/quick-book-sea-row`): quick book button on the sea band's row, left of it; label wraps on phones.
 - #135 (`feat/panel-higher`): side booking panel on tablets and wider starts level with the date bar.
 - #133: ADR 0030 accepted. #137: Gradle bump in `/android` (Dependabot). Release docs for v0.19.3.
 - Last full counts: 1600 unit/integration pass; 148 e2e (2026-11-26).
 ## Next up
-1. Umbrella numbering from the right, per space (#138 open, `feat/numbering-direction`, ADR 0033 accepted by owner 2026-12-01 on that branch, migration 0019): finish review, CI, merge.
+1. Owner: tag `v0.20.0` on `main` (#138, migration 0019) and deploy.
 2. Regular-customer history (`feat/customer-history`, Milestone 2, unblocked). Cabins (`feat/cabins`) still need the owner's description (how many, day or season, tied to an umbrella?).
 3. Owner: GDPR retention and phone masking. On hold (owner, 2026-11-27): backups (RUNBOOK; delete `feat/backups`), the till's make and model.
    Owner confirmed 2026-11-27: space menu and search fine on SM-T220 and OnePlus; logo and `CLUB_NAME` on the box; Arturo/Sera fine outdoors; 2027 prices entered; ruleset `rulset1` now requires `e2e`, `deploy-scripts`, `android`; tag `v.0.18.1` deleted.
