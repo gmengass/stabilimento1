@@ -3,21 +3,24 @@
 Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
-Needs migrations `0019` (adds one column) and `0020` (adds the `walkway` table); each has a
-rollback.
+
+## [0.20.0] - 2026-12-02
+Update with `scripts/update.sh v0.20.0` (migrations `0019` and `0020`, each with a rollback;
+`update.sh` takes a dump first; no new APK).
 ### Added
 - Beach settings: walkways. Under Passaggi, give a position and a range of lines: the walkway
   takes that umbrella's place in each of those lines, so the numbers skip it (209, walkway, 211),
   and the map draws a sand-coloured path there. Walkways can be changed, removed (the same
   umbrellas come back) and added, up to 10 per space; each change shows in the activity list.
   Past bookings on those umbrellas stay in the history; bookings from today on must be moved
-  first, and the app lists them (ADR 0034).
+  first, and the app lists them (ADR 0034, #142).
 - Beach settings: each beach space can number its umbrellas from the right. Pick "Numero 1 a
   destra" under Numerazione and the map draws 101, 201… at the right-hand end of each line.
-  Umbrella numbers and bookings don't change; the change shows in the activity list (ADR 0033).
+  Umbrella numbers and bookings don't change; the change shows in the activity list (ADR 0033,
+  #138).
 ### Fixed
 - Map: a space numbered from the right drew each umbrella of a line on a row of its own, as a
-  staircase; each line is one row again.
+  staircase; each line is one row again (#141).
 
 ## [0.19.3] - 2026-11-30
 Update with `scripts/update.sh v0.19.3` (no migration; no new APK).
