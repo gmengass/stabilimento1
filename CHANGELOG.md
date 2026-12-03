@@ -3,6 +3,9 @@
 Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
+### Changed
+- Booking panel: the Remove button on each umbrella row shows only when two or more umbrellas
+  are picked; with one umbrella, close the panel instead.
 
 ## [0.20.2] - 2026-12-03
 Update with `scripts/update.sh v0.20.2` (migration `0021`, with a rollback; `update.sh` takes a

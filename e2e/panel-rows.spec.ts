@@ -41,3 +41,16 @@ test("two umbrellas: deckchairs once, below the rows", async ({ page }) => {
   await expect(page.getByTestId("booking-deckchairs")).toHaveCount(1);
   await expect(page.locator("aside form ul").getByTestId("booking-deckchairs")).toHaveCount(0);
 });
+
+test("Remove shows only with two or more umbrellas", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`/?date=${DAY}`);
+  const remove = page.locator("aside form ul li").getByRole("button");
+  await tiles(page).nth(0).click();
+  await expect(remove).toHaveCount(0);
+  await tiles(page).nth(1).click();
+  await expect(remove).toHaveCount(2);
+  await remove.first().click();
+  await expect(page.locator("aside form ul li")).toHaveCount(1);
+  await expect(remove).toHaveCount(0);
+});

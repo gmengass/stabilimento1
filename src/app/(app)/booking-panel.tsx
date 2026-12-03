@@ -323,14 +323,16 @@ export function NewBookingForm(props: NewProps) {
               </select>
             </label>
             {single && deckchairsField}
-            <button
-              type="button"
-              onClick={() => onRemove(spot.id)}
-              className={`ml-auto min-h-11 rounded border px-3 py-2 ${sunSecondary}`}
-              aria-label={t("removeSpot", { number: spot.number })}
-            >
-              {t("remove")}
-            </button>
+            {!single && (
+              <button
+                type="button"
+                onClick={() => onRemove(spot.id)}
+                className={`ml-auto min-h-11 rounded border px-3 py-2 ${sunSecondary}`}
+                aria-label={t("removeSpot", { number: spot.number })}
+              >
+                {t("remove")}
+              </button>
+            )}
           </li>
         ))}
       </ul>
