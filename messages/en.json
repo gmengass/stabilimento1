@@ -294,7 +294,10 @@
       "stock": "Not enough sunbeds or deckchairs in stock.",
       "rateLimited": "Too many actions in a short time. Wait a minute and try again.",
       "cancelled": "This booking was cancelled.",
-      "jolly": "One of these umbrellas is a jolly: turn jolly off first."
+      "jolly": "One of these umbrellas is a jolly: turn jolly off first.",
+      "changed": "The booking changed meanwhile: check it and try again.",
+      "extrasUnchanged": "Nothing changed: the sunbeds and deckchairs are already these.",
+      "extrasEnded": "This booking has already ended: its sunbeds and deckchairs can no longer change."
     },
     "seasonPass": "Season pass",
     "firstDay": "First day",
@@ -348,7 +351,13 @@
     },
     "spotAndDeckchairs": "{spot} · {deckchairs}",
     "jolly": "Jolly",
-    "jollyFailed": "The jolly wasn't saved. Try again."
+    "jollyFailed": "The jolly wasn't saved. Try again.",
+    "editExtras": "Edit sunbeds/deckchairs",
+    "extrasTitle": "Sunbeds and deckchairs",
+    "extrasSave": "Save",
+    "extrasSaved": "Sunbeds and deckchairs saved.",
+    "extrasClose": "Close",
+    "saveAnyway": "Save anyway"
   },
   "areas": {
     "tabsLabel": "Beach spaces",
@@ -450,7 +459,7 @@
     "setLastDay": "{user} set the last day of {name}'s pass to {date}",
     "release": "{user} released {days, plural, one {# day} other {# days}} of {name}'s pass, {dates}",
     "restore": "{user} gave {name} back {days, plural, one {# day} other {# days}}, {dates}",
-    "undo": "{user} undid {action, select, book {the booking} cancel {the cancellation} set_last_day {the last day} release {the release} restore {the give-back} move {the move} check_in {the check-in} uncheck {the removed check-in} hold {the late arrival} paid {the paid mark} unpaid {the cleared paid mark} other {an undo}} of {name} ({spots})",
+    "undo": "{user} undid {action, select, book {the booking} cancel {the cancellation} set_last_day {the last day} release {the release} restore {the give-back} move {the move} check_in {the check-in} uncheck {the removed check-in} hold {the late arrival} paid {the paid mark} unpaid {the cleared paid mark} extras {the sunbed and deckchair change} other {an undo}} of {name} ({spots})",
     "beach": "{user} changed the beach settings",
     "beachHold": "{user} set the check-in time to {to} (was {from})",
     "season": "{what, select, create {{user} added a season} remove {{user} removed a season} prices {{user} changed the price list} other {{user} changed a season}}",
@@ -488,6 +497,7 @@
     "paid": "{user} marked {name} as paid ({spots})",
     "paidAt": "{user} marked {name} as paid ({spots}), suggested price {price}",
     "unpaid": "{user} cleared the paid mark of {name} ({spots})",
+    "extras": "{user} changed {name}'s sunbeds and deckchairs ({spots}): sunbeds {fromSunbeds}→{toSunbeds}, deckchairs {fromDeckchairs}→{toDeckchairs}",
     "beachWalkwayAdd": "{user} added a walkway in {area}: position {position}, lines {fromLine}–{toLine}",
     "beachWalkwayMove": "{user} changed a walkway in {area}: now position {position}, lines {fromLine}–{toLine}",
     "beachWalkwayRemove": "{user} removed the walkway in {area} at position {position}, lines {fromLine}–{toLine}",
