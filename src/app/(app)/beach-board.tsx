@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode 
 import { BeachMap, type SpotView } from "@/components/beach-map";
 import type { MapLine, MapSpot } from "@/lib/beach/layout";
 import type { WalkwaySpan } from "@/lib/beach/walkway-cells";
-import { kindBadge, type TileStatus } from "@/lib/beach/tile-badge";
+import { tileKind, tileStatus } from "@/lib/beach/tile-badge";
 import type { Occupant } from "@/lib/booking/bookings";
 import type { OpenSeason } from "@/lib/booking/seasons";
 import { tileExtras } from "@/lib/booking/tile-extras";
@@ -252,31 +252,26 @@ export function BeachBoard({
     return released[spot.id] ? "released" : "free";
   }
 
-  /** The booking on the tile, or the one that left it free (a released day, a no-show). */
+  const tiles = { occupancy, released, noShows };
+
+  /** Words for screen readers; a free tile's view label already names who left it. */
   function kindOf(spot: MapSpot) {
-    const occupant = occupancy[spot.id];
-    const gone = released[spot.id] ?? noShows[spot.id];
-    const booking = occupant ?? gone;
-    if (!booking) return undefined;
-    const badge = kindBadge(booking, date);
-    if (!occupant) return { badge, label: "" };
-    if (badge.type === "day") return { badge, label: tm("badgeDay") };
-    if (badge.type === "multiDay")
+    const kind = tileKind(spot.id, tiles, date);
+    if (!kind) return undefined;
+    const { badge, occupied } = kind;
+    if (occupied && badge.type === "day") return { badge, label: tm("badgeDay") };
+    if (occupied && badge.type === "multiDay")
       return { badge, label: tm("badgeDaysLeft", { count: badge.daysLeft }) };
     return { badge, label: "" };
   }
 
-  function statusOf(spot: MapSpot): { status: TileStatus; label: string } | undefined {
-    const occupant = occupancy[spot.id];
-    if (noShows[spot.id])
-      return { status: { type: "noShow" }, label: occupant ? tm("badgeNoShow") : "" };
-    if (!occupant) return undefined;
-    if (occupant.checkedIn) return { status: { type: "checkedIn" }, label: tb("checkedIn") };
-    if (occupant.holdUntil && occupant.kind !== "season" && date >= today) {
-      const label = tm("badgeHold", { time: occupant.holdUntil });
-      return { status: { type: "hold", time: occupant.holdUntil }, label };
-    }
-    return undefined;
+  function statusOf(spot: MapSpot) {
+    const shown = tileStatus(spot.id, tiles, date, today);
+    if (!shown) return undefined;
+    const { status, occupied } = shown;
+    if (status.type === "hold") return { status, label: tm("badgeHold", { time: status.time }) };
+    if (status.type === "checkedIn") return { status, label: tb("checkedIn") };
+    return { status, label: occupied ? tm("badgeNoShow") : "" };
   }
 
   function extrasOf(spot: MapSpot) {

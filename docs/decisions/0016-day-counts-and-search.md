@@ -4,6 +4,7 @@
 - Date: 2026-11-18
 - Details: carries out the "date view" of [ADR 0004](0004-booking-model.md). Plan:
   `docs/plans/date-view-counts.md`
+- Amended 2026-12-03 by [ADR 0035](0035-tile-badges.md): the counts show free only.
 
 ## Context
 ADR 0004 asks for free / total umbrellas and sunbeds on any date, and staff need to find a

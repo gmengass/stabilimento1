@@ -143,7 +143,7 @@
     "legendSeasonName": "Season pass",
     "legendReleasedName": "Day given back by a pass holder",
     "legendCheckedInName": "Checked in",
-    "legendNoShowName": "No-show",
+    "legendNoShowName": "No-show: its booking's badge stays, faded",
     "badgeDay": "one day",
     "badgeDaysLeft": "{count, plural, one {last day} other {# days left}}",
     "badgeHold": "hold {time}",

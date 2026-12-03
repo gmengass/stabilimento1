@@ -23,7 +23,54 @@ export function kindBadge(
   return { type: "multiDay", daysLeft: Math.max(1, daysBetween(date, booking.endDate) + 1) };
 }
 
-/** Umbrellas per badge for the line under the day counts. */
+/** What the map knows about a spot on the day shown: its booking, or one that left it free. */
+type BookingOnTile = {
+  kind: BookingKind;
+  endDate: string;
+  checkedIn: boolean;
+  holdUntil: string | null;
+};
+export interface DayTiles<B extends BookingOnTile = BookingOnTile> {
+  occupancy: Record<number, B>;
+  released: Record<number, B>;
+  noShows: Record<number, B>;
+}
+
+/**
+ * The badge of the booking on the tile, or, faded on a free tile, of the booking that left it: a
+ * day the pass holder gave back, a no-show nobody rebooked. `occupied` says which.
+ */
+export function tileKind(
+  spotId: number,
+  tiles: DayTiles,
+  date: string,
+): { badge: KindBadge; occupied: boolean } | undefined {
+  const occupant = tiles.occupancy[spotId];
+  const booking = occupant ?? tiles.released[spotId] ?? tiles.noShows[spotId];
+  return booking && { badge: kindBadge(booking, date), occupied: Boolean(occupant) };
+}
+
+/**
+ * The day's status: a no-show first (also on a rebooked tile), then the check-in, then a booking's
+ * own hold time from today on. Season passes are never held.
+ */
+export function tileStatus(
+  spotId: number,
+  tiles: DayTiles,
+  date: string,
+  today: string,
+): { status: TileStatus; occupied: boolean } | undefined {
+  const occupant = tiles.occupancy[spotId];
+  const occupied = Boolean(occupant);
+  if (tiles.noShows[spotId]) return { status: { type: "noShow" }, occupied };
+  if (!occupant) return undefined;
+  if (occupant.checkedIn) return { status: { type: "checkedIn" }, occupied };
+  if (occupant.holdUntil && occupant.kind !== "season" && date >= today)
+    return { status: { type: "hold", time: occupant.holdUntil }, occupied };
+  return undefined;
+}
+
+/** Umbrellas per badge and status for the line under the day counts, as the tiles draw them. */
 export interface LegendCounts {
   day: number;
   multiDay: number;
@@ -33,18 +80,24 @@ export interface LegendCounts {
   noShow: number;
 }
 
-export function legendCounts(
-  occupants: { kind: BookingKind; checkedIn: boolean }[],
-  freeReleased: number,
-  freeNoShows: number,
-): LegendCounts {
-  const of = (kind: BookingKind) => occupants.filter((o) => o.kind === kind).length;
-  return {
-    day: of("day"),
-    multiDay: of("multi_day"),
-    season: of("season"),
-    released: freeReleased,
-    checkedIn: occupants.filter((o) => o.checkedIn).length,
-    noShow: freeNoShows,
+export function legendCounts(tiles: DayTiles, date: string, today: string): LegendCounts {
+  const counts: LegendCounts = {
+    day: 0,
+    multiDay: 0,
+    season: 0,
+    released: 0,
+    checkedIn: 0,
+    noShow: 0,
   };
+  const ids = new Set(
+    [tiles.occupancy, tiles.released, tiles.noShows].flatMap((m) => Object.keys(m).map(Number)),
+  );
+  for (const id of ids) {
+    const kind = tileKind(id, tiles, date);
+    if (kind?.occupied) counts[kind.badge.type] += 1;
+    else if (tiles.released[id]) counts.released += 1;
+    const status = tileStatus(id, tiles, date, today)?.status.type;
+    if (status === "checkedIn" || status === "noShow") counts[status] += 1;
+  }
+  return counts;
 }

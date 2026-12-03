@@ -184,7 +184,7 @@ export function BeachMap({
                       )}
                       <span className="absolute inset-x-0.5 top-0.5 flex items-center gap-0.5 text-[10px] leading-none font-normal sun:inset-x-1 sun:top-1 sun:text-[12px] sun:font-medium">
                         {extras && (
-                          <span aria-hidden data-testid="tile-extras">
+                          <span aria-hidden data-testid="tile-extras" className="min-w-0 truncate">
                             {extras.text}
                           </span>
                         )}

@@ -80,14 +80,21 @@ describe("BeachMap booking-type badges", () => {
     expect(tile.querySelector("[data-testid=tile-status]")?.textContent).toBe("10:30");
   });
 
-  it("fades the badge of a booking that left a free tile", () => {
-    const [noShow, booked] = renderMap([
-      { view: "noShow", kind: { type: "day" }, status: { type: "noShow" } },
-      { view: "booked", kind: { type: "day" } },
-    ]);
-    expect(noShow.querySelector("[data-testid=tile-kind]")?.className).toContain("opacity-50");
-    expect(booked.querySelector("[data-testid=tile-kind]")?.className).not.toContain("opacity");
-  });
+  it.each(["free", "released", "noShow", "selected"] as const)(
+    "fades the badge on a %s tile: its booking left it",
+    (view) => {
+      const [tile] = renderMap([{ view, kind: { type: "season" } }]);
+      expect(tile.querySelector("[data-testid=tile-kind]")?.className).toContain("opacity-50");
+    },
+  );
+
+  it.each(["booked", "checkedIn", "season", "open"] as const)(
+    "does not fade the badge on a %s tile",
+    (view) => {
+      const [tile] = renderMap([{ view, kind: { type: "day" } }]);
+      expect(tile.querySelector("[data-testid=tile-kind]")?.className).not.toContain("opacity");
+    },
+  );
 
   it("hides the marks from screen readers and says them in words", () => {
     const [tile] = renderMap([

@@ -92,9 +92,7 @@ export default async function Home(props: PageProps<"/">) {
     loadDayCounts(getDb(), beach.areaId, date),
     loadStockDay(getDb(), beach.areaId, date),
   ]);
-  const free = (ids: Record<number, unknown>) =>
-    Object.keys(ids).filter((id) => !occupancy[Number(id)]).length;
-  const legend = legendCounts(Object.values(occupancy), free(released), free(noShows));
+  const legend = legendCounts({ occupancy, released, noShows }, date, today);
 
   return (
     <PageMain className="flex w-full flex-col gap-4 p-4 max-md:has-[[data-sheet=collapsed]]:pb-24 max-md:has-[[data-sheet=open]]:pb-[60dvh]">

@@ -143,7 +143,7 @@
     "legendSeasonName": "Abbonamento stagionale",
     "legendReleasedName": "Giorno liberato da un abbonato",
     "legendCheckedInName": "Arrivato",
-    "legendNoShowName": "Non presentato",
+    "legendNoShowName": "Non presentato: il badge della sua prenotazione resta, sbiadito",
     "badgeDay": "giornaliero",
     "badgeDaysLeft": "{count, plural, one {ultimo giorno} other {ancora # giorni}}",
     "badgeHold": "fino alle {time}",

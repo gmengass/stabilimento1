@@ -23,7 +23,8 @@ who leaves today. The day counts showed "free / total" and the line under them u
 - These replace the sun themes' letters P/B, S, ?, ✓ (ADR 0031). Tile colours do not change.
 - The day counts show **free only** (an icon and a number). Screen readers and the tooltip keep
   "free / total"; stock over its limit keeps its amber warning.
-- The line under the counts uses the same badges and icons with a number. Tapping it opens a
+- The line under the counts uses the same badges and icons with a number, counted as the tiles
+  draw them (a rebooked tile with a no-show counts as a no-show, not a check-in). Tapping it opens a
   key that names each one (tablets have no hover, so a tooltip is not enough).
 
 ## Alternatives considered

@@ -5,6 +5,8 @@
 - Details: `docs/plans/themes.md`. Amends [ADR 0017](0017-theme-switcher.md) in one place.
 - Amended 2026-11-24 (owner): booking panel band, body and button colours, see
   `docs/plans/theme-panel.md`.
+- Amended 2026-12-03 by [ADR 0035](0035-tile-badges.md): booking-type badges replace the status
+  letters, in every theme.
 
 ## Context
 - Staff use the tablets on the beach in bright sun. Today's tiles use pale fills that wash out
