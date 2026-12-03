@@ -13,7 +13,7 @@ export type SpotView =
   | "season"
   | "open";
 
-/** The booking type a tile shows in its top-right corner (ADR 0035). */
+/** The booking type a tile shows above its top-right corner (ADR 0035). */
 export type KindBadge =
   | { type: "day" }
   | { type: "multiDay"; daysLeft: number }

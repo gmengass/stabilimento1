@@ -68,11 +68,11 @@ interface Props {
   viewOf: (spot: MapSpot) => SpotView;
   /** Short text under the number, e.g. the customer's name. */
   captionOf: (spot: MapSpot) => string | undefined;
-  /** The booking type in the top-right corner (ADR 0035), with its words for screen readers. */
+  /** The booking type above the top-right corner (ADR 0035), with its words for screen readers. */
   kindOf?: (spot: MapSpot) => { badge: KindBadge; label: string } | undefined;
-  /** The day's status left of the type: checked in, no-show, hold time (ADR 0035). */
+  /** The day's status: checked in or no-show on the right edge, a hold time on top (ADR 0035). */
   statusOf?: (spot: MapSpot) => { status: TileStatus; label: string } | undefined;
-  /** A short mark in the other top corner: sunbeds or deckchairs beyond the default (ADR 0023). */
+  /** A short mark on the top edge, left: sunbeds or deckchairs beyond the default (ADR 0023). */
   extrasOf?: (spot: MapSpot) => { text: string; label: string } | undefined;
   /**
    * `viaKeyboard`: activated with Enter or Space (click `detail` 0), not tapped or clicked. Assistive
@@ -135,7 +135,7 @@ export function BeachMap({
               {t("line", { number: line.number })}
             </h2>
             <ol
-              className="grid gap-1"
+              className="grid gap-1 pr-1"
               style={{ gridTemplateColumns: `repeat(${columns}, minmax(var(--tile-min), 1fr))` }}
             >
               {pathCells[index].map((position) => (
@@ -192,19 +192,31 @@ export function BeachMap({
                           {caption}
                         </span>
                       )}
-                      <span className="absolute inset-x-0.5 top-0.5 flex items-center gap-0.5 text-[10px] leading-none font-normal sun:inset-x-1 sun:top-1 sun:text-[12px] sun:font-medium">
+                      <span className="absolute inset-x-0.5 top-0.5 flex items-start gap-0.5 text-[10px] leading-none font-normal sun:inset-x-1 sun:top-1 sun:text-[12px] sun:font-medium">
                         {extras && (
                           <span aria-hidden data-testid="tile-extras" className="min-w-0 truncate">
                             {extras.text}
                           </span>
                         )}
-                        <span className="ml-auto flex items-center gap-0.5">
-                          {status && <StatusMark status={status.status} size="tile" />}
-                          {kind && !jolly && (
-                            <KindMark badge={kind.badge} size="tile" faded={fadedViews.has(view)} />
-                          )}
-                        </span>
+                        {status?.status.type === "hold" && (
+                          <span className="ml-auto shrink-0">
+                            <StatusMark status={status.status} size="tile" />
+                          </span>
+                        )}
                       </span>
+                      {kind && !jolly && (
+                        // Above the corner, over the line's label row, so the top edge stays free
+                        // for the extras and the hold time (ADR 0035).
+                        <span className="absolute -right-0.5 bottom-[calc(100%-4px)] flex sun:bottom-[calc(100%-3px)]">
+                          <KindMark badge={kind.badge} size="tile" faded={fadedViews.has(view)} />
+                        </span>
+                      )}
+                      {status && status.status.type !== "hold" && (
+                        // Beside the number, above the name: neither moves (ADR 0035).
+                        <span className="absolute top-1/2 right-0.5 flex -translate-y-1/2 sun:right-0">
+                          <StatusMark status={status.status} size="tile" />
+                        </span>
+                      )}
                       <span className="sr-only">
                         {t(labelKey[view], { number: spot.number, name: caption ?? "" })}
                         {kind?.label && <span> {kind.label}</span>}
