@@ -3,9 +3,13 @@
 Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
+
+## [0.20.2] - 2026-12-03
+Update with `scripts/update.sh v0.20.2` (migration `0021`, with a rollback; `update.sh` takes a
+dump first; no new APK).
 ### Added
 - Map: jolly umbrellas, spares kept free for emergencies. Tap a free umbrella and turn on
-  "Jolly": the booking form greys out and the tile turns grey with a joker badge. A jolly can't be
+  "Jolly": the booking form greys out and the tile turns grey with a jester's hat badge. A jolly can't be
   booked or moved onto, isn't counted as free and quick book skips it; turn the switch off to book
   it. Any staff member can set it; each change shows in the activity list (ADR 0036, migration
   `0021`, with a rollback).

@@ -1,16 +1,16 @@
 # Progress
 > Rewritten (not appended) at every `/wrap-up`. Keep under 40 lines. Git history keeps old versions.
 ## Current state
-- `v0.20.1` tagged 2026-12-03 on `main` after #145 and #146 (badges; no migration, no new APK); not deployed yet.
-- `v0.20.0` tagged 2026-12-02 (numbering from the right #138, walkways #142, staircase fix #141; migrations 0019, 0020; no new APK), deployed on the test box (stabilimento.local), first checks fine (owner, 2026-12-02); owner still testing.
+- `v0.20.2` tagged 2026-12-03 on `main` after #147 and #148 (jolly umbrellas, jester's hat; migration 0021; no new APK), deployed on the test box (stabilimento.local) (owner, 2026-12-03); owner testing. `v0.20.1` (#146 badges) tagged earlier the same day.
+- `v0.20.0` tagged 2026-12-02 (numbering from the right #138, walkways #142, staircase fix #141; migrations 0019, 0020; no new APK), deployed on the test box, first checks fine (owner, 2026-12-02).
   There is only the test box for now; the club (production) box comes next year, for the season (owner, 2026-12-02). Earlier on the test box: `v0.19.3`, `v0.19.2` (new APK), `v0.19.1`, `v0.19.0`, `v0.18.7`, `v0.18.6`, `v0.18.4`, `v0.18.3`. `v0.18.5`: docs-only, tagged by mistake. No backups on the box yet.
 ## Done this session
 - #146 `feat/tile-badges` (merged 2026-12-03, in `v0.20.1`): booking-type badges on every tile (sun, calendar + days left, star; faded when the booking left), status icons (arrived, no-show, hold time), free-only counts, a tappable key under them (ADR 0035). Reviewed, findings fixed.
-- #147 `feat/jolly` (merged 2026-12-03): jolly umbrellas, spares kept free (ADR 0036, migration `0021`). Any staff member flips the "Jolly" switch in a free umbrella's panel; the form greys out; not bookable, not counted free, skipped by quick book. Review + security: no blockers, findings fixed.
+- #147 `feat/jolly` and #148 `feat/jolly-icon` (merged 2026-12-03, in `v0.20.2`): jolly umbrellas, spares kept free (ADR 0036, migration `0021`). Any staff member flips the "Jolly" switch in a free umbrella's panel; the form greys out; not bookable, not counted free, skipped by quick book. Review + security: no blockers, findings fixed.
 - #145 (merged 2026-12-02): roadmap numbering line. Stray tag/release `v.0.20.0` on GitHub: owner to delete. Last full counts: 1720 unit/integration, 153 e2e (2026-12-03, clean database).
 ## Next up
-1. Owner: merge #148 (jester's hat icon, larger on the tile; arrived no longer counted), then tag `v0.21.0` (migration `0021`, no new APK) and test on the box (badges on SM-T220/OnePlus/Surface, jolly switch).
-2. Regular-customer history (`feat/customer-history`, Milestone 2, unblocked). Cabins (`feat/cabins`) still need the owner's description (how many, day or season, tied to an umbrella?).
+1. Regular-customer history (`feat/customer-history`, Milestone 2, unblocked). Cabins (`feat/cabins`) still need the owner's description (how many, day or season, tied to an umbrella?).
+2. Owner: test `v0.20.2` on the box (badges on SM-T220/OnePlus/Surface, jolly switch).
 3. Owner: finish testing v0.20.0 walkways; before the season set up the club box (RUNBOOK, backups). GDPR retention and phone masking; till make and model on hold.
 ## Open questions
 - Badges: white with a black outline; owner to confirm or pick Arturo colours (ADR 0017). Badge size on the plain 52px tiles is small.
