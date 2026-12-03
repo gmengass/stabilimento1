@@ -16,7 +16,6 @@ const NONE: LegendCounts = {
   multiDay: 0,
   season: 0,
   released: 0,
-  checkedIn: 0,
   noShow: 0,
   jolly: 0,
 };
@@ -38,6 +37,15 @@ describe("DayLegend", () => {
     ]);
     expect(items[0].querySelector("[aria-hidden]")?.textContent).toBe("12");
     expect(items[0].querySelector("[data-kind=day]")).not.toBeNull();
+  });
+
+  it("does not count check-ins, but the key still names the arrived icon", async () => {
+    await show({ day: 2 });
+    expect(screen.queryByTestId("legend-checkedIn")).toBeNull();
+    const names = [...screen.getByTestId("day-legend").querySelectorAll("li")].map(
+      (li) => li.lastChild?.textContent,
+    );
+    expect(names).toContain("legendCheckedInName");
   });
 
   it("says each count in words for screen readers", async () => {

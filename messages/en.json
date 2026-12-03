@@ -134,7 +134,6 @@
     "spotCheckedIn": "Umbrella {number}, {name}, checked in",
     "spotNoShow": "Umbrella {number}, free: {name} is a no-show",
     "spotJolly": "Umbrella {number}, jolly: kept free for emergencies",
-    "legendCheckedIn": "Checked in: {count}",
     "legendNoShow": "No-shows: {count}",
     "legendDay": "One day: {count}",
     "legendMultiDay": "Multi-day: {count}",
