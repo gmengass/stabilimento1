@@ -21,6 +21,7 @@ import { currentActing, viewerFor } from "@/lib/auth/acting";
 import { requireUser } from "@/lib/auth/session";
 import { AREA_COOKIE, pickArea } from "@/lib/beach/area-cookie";
 import { listAreas, loadBeach } from "@/lib/beach/layout";
+import { legendCounts } from "@/lib/beach/tile-badge";
 import { listActivity } from "@/lib/booking/audit";
 import { loadNoShows, loadOccupancy, loadReleased } from "@/lib/booking/bookings";
 import { loadDayCounts } from "@/lib/booking/counts";
@@ -30,6 +31,7 @@ import { ActivityPanel } from "./activity-panel";
 import { BeachBoard } from "./beach-board";
 import { PageMain } from "@/components/page-main";
 import { DayCounts } from "./day-counts";
+import { DayLegend } from "./day-legend";
 import { DayStrip, calendarToneClass, dayNavClass, dayTone } from "./day-tone";
 
 export default async function Home(props: PageProps<"/">) {
@@ -90,12 +92,9 @@ export default async function Home(props: PageProps<"/">) {
     loadDayCounts(getDb(), beach.areaId, date),
     loadStockDay(getDb(), beach.areaId, date),
   ]);
-  const occupants = Object.values(occupancy);
-  const passes = occupants.filter((o) => o.kind === "season").length;
-  const booked = occupants.length - passes;
-  const freeReleased = Object.keys(released).filter((id) => !occupancy[Number(id)]).length;
-  const checkedIn = occupants.filter((o) => o.checkedIn).length;
-  const freeNoShows = Object.keys(noShows).filter((id) => !occupancy[Number(id)]).length;
+  const free = (ids: Record<number, unknown>) =>
+    Object.keys(ids).filter((id) => !occupancy[Number(id)]).length;
+  const legend = legendCounts(Object.values(occupancy), free(released), free(noShows));
 
   return (
     <PageMain className="flex w-full flex-col gap-4 p-4 max-md:has-[[data-sheet=collapsed]]:pb-24 max-md:has-[[data-sheet=open]]:pb-[60dvh]">
@@ -173,13 +172,7 @@ export default async function Home(props: PageProps<"/">) {
             </div>
             <DayStrip tone={tone} date={date} today={today} day={dayLabel.full} />
             <DayCounts counts={counts} stock={stock} />
-            <p className="flex flex-wrap gap-4 text-sm text-gray-700 dark:text-gray-300">
-              <span>{t("legendBooked", { count: booked })}</span>
-              {passes > 0 && <span>{t("legendSeason", { count: passes })}</span>}
-              {freeReleased > 0 && <span>{t("legendReleased", { count: freeReleased })}</span>}
-              {checkedIn > 0 && <span>{t("legendCheckedIn", { count: checkedIn })}</span>}
-              {freeNoShows > 0 && <span>{t("legendNoShow", { count: freeNoShows })}</span>}
-            </p>
+            <DayLegend counts={legend} />
           </>
         }
       />

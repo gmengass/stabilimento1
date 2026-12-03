@@ -8,9 +8,7 @@ vi.mock("next-intl/server", () => ({
   getTranslations:
     async () =>
     (key: string, values: Record<string, number> = {}) =>
-      key === "countValue"
-        ? `${values.free} / ${values.total}`
-        : `${key} ${Object.values(values).join(" ")}`,
+      `${key} ${Object.values(values).join(" ")}`,
 }));
 
 const COUNTS = { umbrellas: { free: 11, total: 12 }, sunbeds: { free: 20, total: 24 } };
@@ -23,13 +21,15 @@ async function show(stock: StockDay = NO_STOCK) {
 afterEach(cleanup);
 
 describe("DayCounts", () => {
-  it("shows an icon and free / total instead of the sentence", async () => {
+  it("shows an icon and the free count only, not the total", async () => {
     await show();
     const umbrellas = screen.getByTestId("count-umbrellas");
     const shown = umbrellas.querySelector("span[aria-hidden='true']");
     expect(shown?.querySelector("svg")).not.toBeNull();
-    expect(shown?.textContent).toBe("11 / 12");
-    expect(screen.getByTestId("count-sunbeds").textContent).toContain("20 / 24");
+    expect(shown?.textContent).toBe("11");
+    expect(
+      screen.getByTestId("count-sunbeds").querySelector("span[aria-hidden='true']")?.textContent,
+    ).toBe("20");
   });
 
   it("keeps the full sentence for screen readers and as the tooltip", async () => {
@@ -48,10 +48,10 @@ describe("DayCounts", () => {
     expect(screen.queryByTestId("stock-deckchairs")).toBeNull();
   });
 
-  it("shows stock over its limit as 0 / total with the overrun, in amber", async () => {
+  it("shows stock over its limit as 0 with the overrun, in amber", async () => {
     await show({ sunbeds: { free: -2, total: 10 }, deckchairs: { free: 3, total: 5 } });
     const sunbeds = screen.getByTestId("stock-sunbeds");
-    expect(sunbeds.textContent).toContain("0 / 10");
+    expect(sunbeds.querySelector("span[aria-hidden='true']")?.textContent).toBe("0");
     expect(sunbeds.textContent).toContain("countOver 2");
     expect(sunbeds.className).toContain("text-amber-800");
     expect(sunbeds.querySelector(".sr-only")?.textContent).toBe("countSunbedStock 0 10");

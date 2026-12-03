@@ -15,8 +15,8 @@ interface CountProps {
 }
 
 /**
- * An icon and "free / total". Screen readers read the sentence once (sr-only); the mouse tooltip
- * sits on the hidden part, so nothing is announced twice.
+ * An icon and the free count (ADR 0035). Screen readers read the sentence with the total once
+ * (sr-only); the mouse tooltip sits on the hidden part, so nothing is announced twice.
  */
 function Count({ icon, label, value, testId, extra, className = "" }: CountProps) {
   const tooltip = extra ? [label, extra].join(" ") : label;
@@ -37,7 +37,7 @@ function Count({ icon, label, value, testId, extra, className = "" }: CountProps
 }
 
 /**
- * Free / total umbrellas and sunbeds of the space shown, on the day shown (ADR 0004), and the
+ * Free umbrellas and sunbeds of the space shown, on the day shown (ADR 0004), and the
  * venue's sunbed and deckchair stock left that day when tracked (ADR 0021).
  */
 export async function DayCounts({ counts, stock }: { counts: Counts; stock: StockDay }) {
@@ -51,7 +51,7 @@ export async function DayCounts({ counts, stock }: { counts: Counts; stock: Stoc
       <Count
         icon={icon}
         label={t(key, value)}
-        value={t("countValue", value)}
+        value={String(value.free)}
         testId={id}
         extra={over ? t("countOver", { count: -left.free }) : undefined}
         className={over ? "text-amber-800 dark:text-amber-300" : ""}
@@ -68,13 +68,13 @@ export async function DayCounts({ counts, stock }: { counts: Counts; stock: Stoc
       <Count
         icon={<UmbrellaIcon />}
         label={t("countUmbrellas", { ...counts.umbrellas })}
-        value={t("countValue", { ...counts.umbrellas })}
+        value={String(counts.umbrellas.free)}
         testId="count-umbrellas"
       />
       <Count
         icon={<SunbedIcon />}
         label={t("countSunbeds", { ...counts.sunbeds })}
-        value={t("countValue", { ...counts.sunbeds })}
+        value={String(counts.sunbeds.free)}
         testId="count-sunbeds"
       />
       {stockCount("countSunbedStock", stock.sunbeds, <SunbedStockIcon />, "stock-sunbeds")}

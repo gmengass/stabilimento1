@@ -3,10 +3,11 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { MapLine, MapSpot } from "@/lib/beach/layout";
-import { statusMarkKey, type SpotView } from "@/lib/beach/status-mark";
+import type { KindBadge, SpotView, TileStatus } from "@/lib/beach/tile-badge";
 import { gridColumnOf } from "@/lib/beach/columns";
 import { covers, type WalkwaySpan } from "@/lib/beach/walkway-cells";
 import { WalkIcon, WavesIcon } from "./icons";
+import { KindMark, StatusMark } from "./tile-badges";
 
 export type { SpotView };
 
@@ -38,10 +39,8 @@ const sunClass: Record<SpotView, string> = {
   open: "sun:border-[#e8862a] sun:bg-[#7f1d1d] sun:text-white",
 };
 
-/** The corner mark takes the tile's text colour, except on a released day's white tile. */
-const markClass: Partial<Record<SpotView, string>> = { released: "sun:text-[#5b21b6]" };
-
-const corner = "sun:top-0.5 sun:text-[12px] sun:font-medium";
+/** Free tiles whose badge belongs to a booking that left the day: a released or no-show day. */
+const fadedViews: ReadonlySet<SpotView> = new Set(["free", "released", "noShow", "selected"]);
 
 /** The thick sun outline hides the inset ring, so sun tiles get an outer blue ring (WCAG 2.4.7). */
 const sunFocus =
@@ -66,8 +65,10 @@ interface Props {
   viewOf: (spot: MapSpot) => SpotView;
   /** Short text under the number, e.g. the customer's name. */
   captionOf: (spot: MapSpot) => string | undefined;
-  /** A short mark in the corner: a tick, a late-arrival time, a no-show marker. */
-  badgeOf?: (spot: MapSpot) => { text: string; label: string } | undefined;
+  /** The booking type in the top-right corner (ADR 0035), with its words for screen readers. */
+  kindOf?: (spot: MapSpot) => { badge: KindBadge; label: string } | undefined;
+  /** The day's status left of the type: checked in, no-show, hold time (ADR 0035). */
+  statusOf?: (spot: MapSpot) => { status: TileStatus; label: string } | undefined;
   /** A short mark in the other top corner: sunbeds or deckchairs beyond the default (ADR 0023). */
   extrasOf?: (spot: MapSpot) => { text: string; label: string } | undefined;
   /**
@@ -94,7 +95,8 @@ export function BeachMap({
   lines,
   viewOf,
   captionOf,
-  badgeOf,
+  kindOf,
+  statusOf,
   extrasOf,
   onSpotClick,
   seaStart,
@@ -151,9 +153,9 @@ export function BeachMap({
               {line.spots.map((spot) => {
                 const view = viewOf(spot);
                 const caption = captionOf(spot);
-                const badge = badgeOf?.(spot);
+                const kind = kindOf?.(spot);
+                const status = statusOf?.(spot);
                 const extras = extrasOf?.(spot);
-                const mark = badge ? undefined : statusMarkKey(view);
                 return (
                   <li
                     key={spot.id}
@@ -169,7 +171,7 @@ export function BeachMap({
                       data-spot-id={spot.id}
                       onClick={(event) => onSpotClick(spot, event.detail === 0)}
                       aria-pressed={view === "selected" || view === "open"}
-                      className={`relative flex h-14 focus-visible:outline-black focus-visible:outline-offset-[-2px] focus-visible:shadow-[inset_0_0_0_2px_#fff] w-full flex-col items-center justify-center rounded border text-sm font-semibold sun:h-[4.5rem] sun:rounded-lg sun:border-[3px] sun:text-[18px] sun:font-medium ${sunFocus} ${viewClass[view]} ${sunClass[view]}`}
+                      className={`relative flex h-14 focus-visible:outline-black focus-visible:outline-offset-[-2px] focus-visible:shadow-[inset_0_0_0_2px_#fff] w-full flex-col items-center justify-center rounded border pt-3 sun:pt-5 text-sm font-semibold sun:h-[4.5rem] sun:rounded-lg sun:border-[3px] sun:text-[18px] sun:font-medium ${sunFocus} ${viewClass[view]} ${sunClass[view]}`}
                     >
                       <span aria-hidden>{spot.number}</span>
                       {caption && (
@@ -180,36 +182,23 @@ export function BeachMap({
                           {caption}
                         </span>
                       )}
-                      {badge && (
-                        <span
-                          aria-hidden
-                          data-testid="tile-badge"
-                          className={`absolute top-0 right-0.5 text-[10px] leading-tight font-normal sun:right-1 ${corner}`}
-                        >
-                          {badge.text}
+                      <span className="absolute inset-x-0.5 top-0.5 flex items-center gap-0.5 text-[10px] leading-none font-normal sun:inset-x-1 sun:top-1 sun:text-[12px] sun:font-medium">
+                        {extras && (
+                          <span aria-hidden data-testid="tile-extras">
+                            {extras.text}
+                          </span>
+                        )}
+                        <span className="ml-auto flex items-center gap-0.5">
+                          {status && <StatusMark status={status.status} size="tile" />}
+                          {kind && (
+                            <KindMark badge={kind.badge} size="tile" faded={fadedViews.has(view)} />
+                          )}
                         </span>
-                      )}
-                      {mark && (
-                        <span
-                          aria-hidden
-                          data-testid="tile-mark"
-                          className={`absolute right-1 hidden leading-tight sun:block ${corner} ${markClass[view] ?? ""}`}
-                        >
-                          {t(mark)}
-                        </span>
-                      )}
-                      {extras && (
-                        <span
-                          aria-hidden
-                          data-testid="tile-extras"
-                          className={`absolute top-0 left-0.5 text-[10px] leading-tight font-normal sun:left-1 ${corner}`}
-                        >
-                          {extras.text}
-                        </span>
-                      )}
+                      </span>
                       <span className="sr-only">
                         {t(labelKey[view], { number: spot.number, name: caption ?? "" })}
-                        {badge && <span> {badge.label}</span>}
+                        {kind?.label && <span> {kind.label}</span>}
+                        {status?.label && <span> {status.label}</span>}
                         {extras && <span> {extras.label}</span>}
                       </span>
                     </button>

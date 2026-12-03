@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode 
 import { BeachMap, type SpotView } from "@/components/beach-map";
 import type { MapLine, MapSpot } from "@/lib/beach/layout";
 import type { WalkwaySpan } from "@/lib/beach/walkway-cells";
+import { kindBadge, type TileStatus } from "@/lib/beach/tile-badge";
 import type { Occupant } from "@/lib/booking/bookings";
 import type { OpenSeason } from "@/lib/booking/seasons";
 import { tileExtras } from "@/lib/booking/tile-extras";
@@ -251,14 +252,29 @@ export function BeachBoard({
     return released[spot.id] ? "released" : "free";
   }
 
-  function badgeOf(spot: MapSpot) {
+  /** The booking on the tile, or the one that left it free (a released day, a no-show). */
+  function kindOf(spot: MapSpot) {
     const occupant = occupancy[spot.id];
+    const gone = released[spot.id] ?? noShows[spot.id];
+    const booking = occupant ?? gone;
+    if (!booking) return undefined;
+    const badge = kindBadge(booking, date);
+    if (!occupant) return { badge, label: "" };
+    if (badge.type === "day") return { badge, label: tm("badgeDay") };
+    if (badge.type === "multiDay")
+      return { badge, label: tm("badgeDaysLeft", { count: badge.daysLeft }) };
+    return { badge, label: "" };
+  }
+
+  function statusOf(spot: MapSpot): { status: TileStatus; label: string } | undefined {
+    const occupant = occupancy[spot.id];
+    if (noShows[spot.id])
+      return { status: { type: "noShow" }, label: occupant ? tm("badgeNoShow") : "" };
     if (!occupant) return undefined;
-    if (noShows[spot.id]) return { text: "!", label: tm("badgeNoShow") };
-    if (occupant.checkedIn) return { text: "✓", label: tb("checkedIn") };
+    if (occupant.checkedIn) return { status: { type: "checkedIn" }, label: tb("checkedIn") };
     if (occupant.holdUntil && occupant.kind !== "season" && date >= today) {
       const label = tm("badgeHold", { time: occupant.holdUntil });
-      return { text: occupant.holdUntil, label };
+      return { status: { type: "hold", time: occupant.holdUntil }, label };
     }
     return undefined;
   }
@@ -499,7 +515,8 @@ export function BeachBoard({
             captionOf={(spot) =>
               (occupancy[spot.id] ?? noShows[spot.id] ?? released[spot.id])?.customerName
             }
-            badgeOf={badgeOf}
+            kindOf={kindOf}
+            statusOf={statusOf}
             extrasOf={extrasOf}
             onSpotClick={onSpotClick}
           />
