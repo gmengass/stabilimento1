@@ -119,12 +119,13 @@ async function findClashes(
  */
 async function sunbedsFit(
   db: Kysely<DB>,
-  spots: { spotId: number; sunbeds: number }[],
+  booking: { spots: { spotId: number; sunbeds: number }[]; startDate: string; endDate: string },
   lock = false,
 ): Promise<"ok" | "sunbeds" | "mixedAreas" | "jolly"> {
+  const { spots } = booking;
   const query = db
     .selectFrom("spot")
-    .select(["id", "max_sunbeds", "area_id", "jolly"])
+    .select(["id", "max_sunbeds", "area_id"])
     .where(
       "id",
       "in",
@@ -137,8 +138,8 @@ async function sunbedsFit(
   const max = new Map(rows.map((row) => [row.id, row.max_sunbeds]));
   // One booking stays in one beach space: umbrella numbers repeat across spaces.
   if (new Set(rows.map((row) => row.area_id)).size > 1) return "mixedAreas";
-  // A jolly is kept free for emergencies (ADR 0036): staff clear the mark first.
-  if (rows.some((row) => row.jolly)) return "jolly";
+  // A jolly day is kept free for emergencies (ADR 0037): staff clear it first.
+  if (await jollyInRange(db, spots, booking.startDate, booking.endDate)) return "jolly";
   const fits = spots.every((s) => max.has(s.spotId) && s.sunbeds <= (max.get(s.spotId) ?? 0));
   return fits ? "ok" : "sunbeds";
 }
@@ -207,11 +208,31 @@ async function seasonStillCovers(tx: Kysely<DB>, booking: BookingToWrite): Promi
   return !!season && booking.startDate >= season.start_date && booking.endDate <= season.end_date;
 }
 
+async function jollyInRange(
+  db: Kysely<DB>,
+  spots: { spotId: number }[],
+  startDate: string,
+  endDate: string,
+): Promise<boolean> {
+  const row = await db
+    .selectFrom("spot_jolly")
+    .select("spot_id")
+    .where(
+      "spot_id",
+      "in",
+      spots.map((s) => s.spotId),
+    )
+    .where("day", ">=", startDate)
+    .where("day", "<=", endDate)
+    .executeTakeFirst();
+  return Boolean(row);
+}
+
 /** Inserts the booking and one spot_day per spot per day, in one transaction. */
 async function insertBooking(db: Kysely<DB>, userId: string, booking: BookingToWrite) {
   return db.transaction().execute(async (tx) => {
     if (!(await seasonStillCovers(tx, booking))) throw new Stale("invalid");
-    const fit = await sunbedsFit(tx, booking.spots, true);
+    const fit = await sunbedsFit(tx, booking, true);
     if (fit !== "ok") throw new Stale(fit === "jolly" ? "jolly" : "sunbeds");
     const { id } = await tx
       .insertInto("booking")
@@ -297,7 +318,7 @@ export async function bookSpots(
   userId: string,
   booking: BookingToWrite,
 ): Promise<CreateResult> {
-  const fit = await sunbedsFit(db, booking.spots);
+  const fit = await sunbedsFit(db, booking);
   if (fit === "mixedAreas") return { ok: false, error: "invalid" };
   if (fit === "sunbeds") return { ok: false, error: "sunbeds" };
   if (fit === "jolly") return { ok: false, error: "jolly" };

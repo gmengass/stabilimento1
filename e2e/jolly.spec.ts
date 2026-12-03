@@ -2,12 +2,13 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { ADMIN_STATE, BOOKING_SUBMIT } from "./helpers";
 
-// ADR 0036. Runs last: a jolly is never free, on any day, so it would change other specs'
+// ADR 0036, 0037. Runs last: a jolly is never free on its day, so it would change other specs'
 // counts. It clears the mark again before it books. Selectors avoid translated text.
 
 test.use({ storageState: ADMIN_STATE });
 
 const DAY = "2094-05-10";
+const NEXT_DAY = "2094-05-11";
 
 const tiles = (page: Page) => page.getByTestId("beach-map").locator("ol button");
 
@@ -43,7 +44,11 @@ test("any user makes an umbrella a jolly: the form greys out, it isn't free, the
   await expect(tile.getByTestId("tile-kind")).toHaveAttribute("data-kind", "jolly");
   await expect.poll(() => freeUmbrellas(page)).toBe(free - 1);
 
-  await page.reload();
+  // A jolly is for the day shown only (ADR 0037).
+  await page.goto(`/?date=${NEXT_DAY}`);
+  await expect(tile.locator('[data-kind="jolly"]')).toHaveCount(0);
+
+  await page.goto(`/?date=${DAY}`);
   await tile.click();
   await expect(jolly).toBeChecked();
   await expect(panel.locator('input[name="customerName"]')).toBeDisabled();

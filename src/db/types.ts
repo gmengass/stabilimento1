@@ -169,7 +169,6 @@ export interface Spot {
   created_at: Generated<Timestamp>;
   id: Generated<number>;
   included_sunbeds: Generated<number>;
-  jolly: Generated<boolean>;
   kind: Generated<SpotKind>;
   line_id: number;
   max_sunbeds: Generated<number>;
@@ -187,6 +186,12 @@ export interface SpotDay {
   spot_id: number;
   state: Generated<SpotDayState>;
   updated_at: Generated<Timestamp>;
+}
+
+export interface SpotJolly {
+  created_at: Generated<Timestamp>;
+  day: string;
+  spot_id: number;
 }
 
 export interface User {
@@ -250,6 +255,7 @@ export interface DB {
   session: Session;
   spot: Spot;
   spot_day: SpotDay;
+  spot_jolly: SpotJolly;
   user: User;
   venue: Venue;
   verification: Verification;

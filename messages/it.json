@@ -494,7 +494,9 @@
     "beachWalkwayRemoved": "tolti {numbers}",
     "beachWalkwayRestored": "rimessi {numbers}",
     "beachJollyOn": "{user} ha messo come jolly {numbers} in {area}",
-    "beachJollyOff": "{user} ha tolto il jolly da {numbers} in {area}"
+    "beachJollyOff": "{user} ha tolto il jolly da {numbers} in {area}",
+    "beachJollyDayOn": "{user} ha messo come jolly {numbers} in {area} per il {day}",
+    "beachJollyDayOff": "{user} ha tolto il jolly da {numbers} in {area} per il {day}"
   },
   "search": {
     "label": "Cerca una prenotazione per nome o telefono",

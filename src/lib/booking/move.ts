@@ -2,6 +2,7 @@ import { sql, type Kysely } from "kysely";
 import { z } from "zod";
 import type { BookingKind, DB, SpotDayState } from "@/db/types";
 import { addDays, venueToday } from "@/i18n/format";
+import { onJollyDay } from "@/lib/beach/jolly";
 import { writeEntry, type BookingState, type DayRow, type SpotFlag } from "./audit";
 import {
   bookingDate,
@@ -186,7 +187,7 @@ async function checkTargets(
   const ids = [...new Set([...current.map((b) => b.spotId), ...moves.map((m) => m.toSpotId)])];
   const spots = await tx
     .selectFrom("spot")
-    .select(["id", "area_id", "max_sunbeds", "kind", "retired_at", "jolly"])
+    .select(["id", "area_id", "max_sunbeds", "kind", "retired_at"])
     .where("id", "in", ids)
     .orderBy("id")
     .forShare()
@@ -200,8 +201,6 @@ async function checkTargets(
     const spot = byId.get(m.toSpotId);
     if (!spot || spot.area_id !== area || spot.kind !== "umbrella" || spot.retired_at)
       refuse({ ok: false, error: "invalid" });
-    // A jolly is kept free (ADR 0036); its own umbrella moving within a booking still may.
-    if (spot!.jolly && !sunbedsOf.has(m.toSpotId)) refuse({ ok: false, error: "jolly" });
     if ((sunbedsOf.get(m.fromSpotId) ?? 0) > spot!.max_sunbeds)
       refuse({ ok: false, error: "sunbeds" });
   }
@@ -373,6 +372,9 @@ async function moveIn(tx: Kysely<DB>, userId: string, move: Move, today: string)
   if (plan.removed.length === 0 && plan.added.length === 0 && sameSunbeds(move.spots, current))
     refuse({ ok: false, error: "unchanged" });
   const clashes = await clashesWith(tx, move.bookingId, plan.added);
+  // A jolly day is kept free (ADR 0037): no booked day lands on one.
+  const booked = plan.added.filter((day) => day.state === "booked");
+  if (await onJollyDay(tx, booked)) refuse({ ok: false, error: "jolly" });
   if (clashes.length > 0) refuse({ ok: false, error: "taken", clashes });
 
   const { idOf, flags } = await setSpots(tx, move.bookingId, move.spots, rows);

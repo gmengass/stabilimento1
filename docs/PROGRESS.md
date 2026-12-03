@@ -1,22 +1,22 @@
 # Progress
 > Rewritten (not appended) at every `/wrap-up`. Keep under 40 lines. Git history keeps old versions.
 ## Current state
-- `v0.20.3` ready to tag on `main` after #150 and #151 (panel buttons; no migration, no new APK).
 - `v0.20.2` tagged 2026-12-03 on `main` after #147 and #148 (jolly umbrellas, jester's hat; migration 0021; no new APK), deployed on the test box (stabilimento.local) (owner, 2026-12-03); owner testing. `v0.20.1` (#146 badges) tagged earlier the same day.
 - `v0.20.0` tagged 2026-12-02 (numbering from the right #138, walkways #142, staircase fix #141; migrations 0019, 0020; no new APK), deployed on the test box, first checks fine (owner, 2026-12-02).
   There is only the test box for now; the club (production) box comes next year, for the season (owner, 2026-12-02). Earlier on the test box: `v0.19.3`, `v0.19.2` (new APK), `v0.19.1`, `v0.19.0`, `v0.18.7`, `v0.18.6`, `v0.18.4`, `v0.18.3`. `v0.18.5`: docs-only, tagged by mistake. No backups on the box yet.
 ## Done this session
+- #153 `feat/jolly-switch-badge` (merged 2026-12-03): the jolly switch shows just "Jolly" and the hat badge.
+- #154 `feat/daily-jolly` (open): a jolly is for one day, the day shown (ADR 0037, migration `0022`, table `spot_jolly`); only on an empty day; refused for bookings, passes, moves and undo on that day; upgrade turns v0.20.2 jollies into today's. Review + security: findings fixed. Last full counts: 1727 unit/integration, 156 e2e (clean database).
 - #150 `feat/remove-button-multi` (merged 2026-12-03): the panel's Remove button shows only with two or more umbrellas.
 - #151 `feat/book-in-header` (merged 2026-12-03): the book button sits in the panel's header band on phones and in Arturo/Sera (`panel-action.tsx` portal, `form=`); Light/Dark on a tablet keep it at the bottom. e2e helper `BOOKING_SUBMIT`. Last full counts: 1720 unit/integration (2026-12-03), 156 e2e (clean database). No reviewer pass (small UI change).
-- #146 `feat/tile-badges` (merged 2026-12-03, in `v0.20.1`): booking-type badges on every tile (sun, calendar + days left, star; faded when the booking left), status icons (arrived, no-show, hold time), free-only counts, a tappable key under them (ADR 0035). Reviewed, findings fixed.
-- #147 `feat/jolly` and #148 `feat/jolly-icon` (merged 2026-12-03, in `v0.20.2`): jolly umbrellas, spares kept free (ADR 0036, migration `0021`). Any staff member flips the "Jolly" switch in a free umbrella's panel; the form greys out; not bookable, not counted free, skipped by quick book. Review + security: no blockers, findings fixed.
+- Earlier: #146 badges (ADR 0035, in `v0.20.1`); #147/#148 jolly umbrellas (ADR 0036, migration `0021`, in `v0.20.2`).
 ## Next up
 1. Regular-customer history (`feat/customer-history`, Milestone 2, unblocked). Cabins (`feat/cabins`) still need the owner's description (how many, day or season, tied to an umbrella?).
-2. Owner: tag `v0.20.3` and test it with `v0.20.2` on the box (book button in the header on the OnePlus and in Arturo/Sera; badges on SM-T220/OnePlus/Surface, jolly switch).
+2. Owner: merge #154; then tag (v0.20.3 was never tagged: tag `v0.21.0` for everything, migrations 0022) and test it with `v0.20.2` on the box (book button in the header on the OnePlus and in Arturo/Sera; badges on SM-T220/OnePlus/Surface, jolly switch).
 3. Owner: finish testing v0.20.0 walkways; before the season set up the club box (RUNBOOK, backups). GDPR retention and phone masking; till make and model on hold. Stray tag/release `v.0.20.0` on GitHub: owner to delete.
 ## Open questions
 - Badges: white with a black outline; owner to confirm or pick Arturo colours (ADR 0017). Badge size on the plain 52px tiles is small.
-- Jolly: undoing a move or cancel may put a booking back on a jolly (allowed, ADR 0036); no e2e for a jolly set from another tablet while a form is open.
+- Jolly: no e2e for a jolly set from another tablet while a form is open.
 - Walkways: a past date's map and counts show today's layout (retired umbrellas hidden on every date).
 - Themes: book button in the header for Light/Dark on a tablet too (no band there)? With a panel open on a 1280px tablet the map scrolls sideways, and tiles reflow when the panel opens (a quick second tap can miss); fixed track widths? Theme the activity list's "Ripristina" buttons? Day colours on the date bar in Light/Dark too? Remove Light/Dark later? Android full brightness in sun themes (APK rebuild)?
 - Till (fiscal receipts): can the app send each sale to the club's registered till (RT) on the local network? Needs the till's make and model (owner).

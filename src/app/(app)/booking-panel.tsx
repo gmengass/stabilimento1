@@ -232,7 +232,7 @@ export function NewBookingForm(props: NewProps) {
       showJolly(checked);
       try {
         const spotIds = spots.map((s) => s.id);
-        const result = await run(() => setJollyAction({ spotIds, jolly: checked }));
+        const result = await run(() => setJollyAction({ spotIds, day: date, jolly: checked }));
         if (result && !result.ok) setJollyFailed(true);
       } catch {
         setJollyFailed(true);
@@ -372,7 +372,8 @@ export function NewBookingForm(props: NewProps) {
         <input
           type="checkbox"
           checked={jolly}
-          disabled={pending || savingJolly}
+          // A jolly is for the day shown, today or later (ADR 0037).
+          disabled={pending || savingJolly || date < today}
           onChange={(e) => toggleJolly(e.target.checked)}
           data-testid="jolly-switch"
           className="size-5"
@@ -385,7 +386,7 @@ export function NewBookingForm(props: NewProps) {
           {t("jollyFailed")}
         </p>
       )}
-      {/* A jolly isn't booked: the whole form greys out until the switch is off (ADR 0036). */}
+      {/* A jolly isn't booked: the form greys out until the switch is off (ADR 0036, 0037). */}
       <fieldset
         disabled={jolly}
         data-testid="booking-fields"

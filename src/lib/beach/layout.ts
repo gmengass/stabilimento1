@@ -17,7 +17,7 @@ export interface MapSpot {
   kind: SpotKind;
   includedSunbeds: number;
   maxSunbeds: number;
-  /** Kept free for emergencies: not bookable, not counted as free (ADR 0036). */
+  /** A jolly on the day shown (ADR 0037): not bookable, not counted as free. Set by the page. */
   jolly: boolean;
 }
 
@@ -103,7 +103,6 @@ export async function loadBeach(db: Kysely<DB>, areaId?: number): Promise<BeachL
       "spot.kind",
       "spot.included_sunbeds",
       "spot.max_sunbeds",
-      "spot.jolly",
     ])
     .where("spot.area_id", "=", area.id)
     .where("spot.retired_at", "is", null)
@@ -129,7 +128,7 @@ export async function loadBeach(db: Kysely<DB>, areaId?: number): Promise<BeachL
       kind: row.kind,
       includedSunbeds: row.included_sunbeds,
       maxSunbeds: row.max_sunbeds,
-      jolly: row.jolly,
+      jolly: false,
     });
     lines.set(row.line, spots);
   }
