@@ -1,7 +1,7 @@
 # Progress
 > Rewritten (not appended) at every `/wrap-up`. Keep under 40 lines. Git history keeps old versions.
 ## Current state
-- `v0.30.0` tagged and released 2026-12-03 on `main` after #150, #151, #153, #154 (daily jollies, migration 0022; panel buttons; no new APK). Not yet deployed on the test box. 0.20.3 was never tagged; its changes are in 0.30.0.
+- `v0.30.0` tagged and released 2026-12-03 on `main` after #150, #151, #153, #154 (daily jollies, migration 0022; panel buttons; no new APK). Deployed on the test box (owner, 2026-12-03); owner testing. 0.20.3 was never tagged; its changes are in 0.30.0.
 - `v0.20.2` tagged 2026-12-03 on `main` after #147 and #148 (jolly umbrellas, jester's hat; migration 0021; no new APK), deployed on the test box (stabilimento.local) (owner, 2026-12-03); owner testing. `v0.20.1` (#146 badges) tagged earlier the same day.
 - `v0.20.0` tagged 2026-12-02 (numbering from the right #138, walkways #142, staircase fix #141; migrations 0019, 0020; no new APK), deployed on the test box, first checks fine (owner, 2026-12-02).
   There is only the test box for now; the club (production) box comes next year, for the season (owner, 2026-12-02). Earlier on the test box: `v0.19.3`, `v0.19.2` (new APK), `v0.19.1`, `v0.19.0`, `v0.18.7`, `v0.18.6`, `v0.18.4`, `v0.18.3`. `v0.18.5`: docs-only, tagged by mistake. No backups on the box yet.
@@ -12,7 +12,7 @@
 - #151 `feat/book-in-header` (merged 2026-12-03): the book button sits in the panel's header band on phones and in Arturo/Sera (`panel-action.tsx` portal, `form=`); Light/Dark on a tablet keep it at the bottom. e2e helper `BOOKING_SUBMIT`. Last full counts: 1720 unit/integration (2026-12-03), 156 e2e (clean database). No reviewer pass (small UI change).
 ## Next up
 1. Regular-customer history (`feat/customer-history`, Milestone 2, unblocked). Cabins (`feat/cabins`) still need the owner's description (how many, day or season, tied to an umbrella?).
-2. Owner: update the test box to `v0.30.0` (`scripts/update.sh v0.30.0`; migration 0022) and test it: daily jolly switch, book button in the header on the OnePlus and in Arturo/Sera, badges on SM-T220/OnePlus/Surface.
+2. Owner: test `v0.30.0` on the box: daily jolly switch, book button in the header on the OnePlus and in Arturo/Sera, badges on SM-T220/OnePlus/Surface.
 3. Owner: finish testing v0.20.0 walkways; before the season set up the club box (RUNBOOK, backups). GDPR retention and phone masking; till make and model on hold. Stray tags `v.0.20.0` and `v.0.18.1` on GitHub: owner to delete.
 ## Open questions
 - Badges: white with a black outline; owner to confirm or pick Arturo colours (ADR 0017). Badge size on the plain 52px tiles is small.
