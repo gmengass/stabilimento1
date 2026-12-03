@@ -55,7 +55,15 @@ export type MoveResult =
   | {
       ok: false;
       error:
-        "invalid" | "notFound" | "ended" | "started" | "past" | "sunbeds" | "unchanged" | "split";
+        | "invalid"
+        | "notFound"
+        | "ended"
+        | "started"
+        | "past"
+        | "sunbeds"
+        | "unchanged"
+        | "split"
+        | "jolly";
     }
   | { ok: false; error: "taken"; clashes: Clash[] }
   | { ok: false; error: "stock"; days: OverStockDay[] };
@@ -178,7 +186,7 @@ async function checkTargets(
   const ids = [...new Set([...current.map((b) => b.spotId), ...moves.map((m) => m.toSpotId)])];
   const spots = await tx
     .selectFrom("spot")
-    .select(["id", "area_id", "max_sunbeds", "kind", "retired_at"])
+    .select(["id", "area_id", "max_sunbeds", "kind", "retired_at", "jolly"])
     .where("id", "in", ids)
     .orderBy("id")
     .forShare()
@@ -192,6 +200,8 @@ async function checkTargets(
     const spot = byId.get(m.toSpotId);
     if (!spot || spot.area_id !== area || spot.kind !== "umbrella" || spot.retired_at)
       refuse({ ok: false, error: "invalid" });
+    // A jolly is kept free (ADR 0036); its own umbrella moving within a booking still may.
+    if (spot!.jolly && !sunbedsOf.has(m.toSpotId)) refuse({ ok: false, error: "jolly" });
     if ((sunbedsOf.get(m.fromSpotId) ?? 0) > spot!.max_sunbeds)
       refuse({ ok: false, error: "sunbeds" });
   }

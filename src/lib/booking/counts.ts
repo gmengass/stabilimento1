@@ -14,7 +14,8 @@ export interface DayCounts {
 /**
  * Free / total umbrellas and sunbeds in one beach space on one day (ADR 0004 date view).
  * A spot is taken only by a `booked` day, so no-shows and released days nobody rebooked are free.
- * An umbrella holds its `included_sunbeds`; a standalone sunbed spot is one sunbed.
+ * An umbrella holds its `included_sunbeds`; a standalone sunbed spot is one sunbed. A jolly is
+ * never free (ADR 0036).
  */
 export async function loadDayCounts(
   db: Kysely<DB>,
@@ -33,13 +34,15 @@ export async function loadDayCounts(
           .where("spot_day.state", "=", "booked"),
       );
       const sunbeds = sql<number>`case when spot.kind = 'umbrella' then spot.included_sunbeds else 1 end`;
+      // A jolly is kept free for emergencies, not for sale (ADR 0036): it never counts as free.
+      const unsellable = sql<boolean>`(${taken} or spot.jolly)`;
       return [
         sql<number>`count(*) filter (where spot.kind = 'umbrella')::int`.as("umbrellas"),
-        sql<number>`count(*) filter (where spot.kind = 'umbrella' and not ${taken})::int`.as(
+        sql<number>`count(*) filter (where spot.kind = 'umbrella' and not ${unsellable})::int`.as(
           "freeUmbrellas",
         ),
         sql<number>`coalesce(sum(${sunbeds}), 0)::int`.as("sunbeds"),
-        sql<number>`coalesce(sum(${sunbeds}) filter (where not ${taken}), 0)::int`.as(
+        sql<number>`coalesce(sum(${sunbeds}) filter (where not ${unsellable}), 0)::int`.as(
           "freeSunbeds",
         ),
       ];

@@ -66,6 +66,7 @@ async function loadFreeUmbrellas(
     .where("spot.area_id", "=", areaId)
     .where("spot.kind", "=", "umbrella")
     .where("spot.retired_at", "is", null)
+    .where("spot.jolly", "=", false)
     .where(({ not, exists, selectFrom }) =>
       not(
         exists(

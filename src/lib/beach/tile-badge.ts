@@ -3,11 +3,23 @@ import { daysBetween } from "@/i18n/format";
 
 /** How a spot looks on the map for the chosen date. */
 export type SpotView =
-  "free" | "released" | "noShow" | "selected" | "booked" | "checkedIn" | "season" | "open";
+  | "free"
+  | "jolly"
+  | "released"
+  | "noShow"
+  | "selected"
+  | "booked"
+  | "checkedIn"
+  | "season"
+  | "open";
 
 /** The booking type a tile shows in its top-right corner (ADR 0035). */
 export type KindBadge =
-  { type: "day" } | { type: "multiDay"; daysLeft: number } | { type: "season" };
+  | { type: "day" }
+  | { type: "multiDay"; daysLeft: number }
+  | { type: "season" }
+  /** Not a booking: a spare umbrella kept free (ADR 0036). */
+  | { type: "jolly" };
 
 /** The day's status shown left of the badge (ADR 0035). */
 export type TileStatus =
@@ -34,11 +46,14 @@ export interface DayTiles<B extends BookingOnTile = BookingOnTile> {
   occupancy: Record<number, B>;
   released: Record<number, B>;
   noShows: Record<number, B>;
+  /** Spots marked jolly (ADR 0036). */
+  jolly: ReadonlySet<number>;
 }
 
 /**
  * The badge of the booking on the tile, or, faded on a free tile, of the booking that left it: a
- * day the pass holder gave back, a no-show nobody rebooked. `occupied` says which.
+ * day the pass holder gave back, a no-show nobody rebooked. A free jolly shows the joker
+ * (ADR 0036). `occupied` says which.
  */
 export function tileKind(
   spotId: number,
@@ -46,6 +61,7 @@ export function tileKind(
   date: string,
 ): { badge: KindBadge; occupied: boolean } | undefined {
   const occupant = tiles.occupancy[spotId];
+  if (!occupant && tiles.jolly.has(spotId)) return { badge: { type: "jolly" }, occupied: false };
   const booking = occupant ?? tiles.released[spotId] ?? tiles.noShows[spotId];
   return booking && { badge: kindBadge(booking, date), occupied: Boolean(occupant) };
 }
@@ -78,6 +94,7 @@ export interface LegendCounts {
   released: number;
   checkedIn: number;
   noShow: number;
+  jolly: number;
 }
 
 export function legendCounts(tiles: DayTiles, date: string, today: string): LegendCounts {
@@ -88,13 +105,15 @@ export function legendCounts(tiles: DayTiles, date: string, today: string): Lege
     released: 0,
     checkedIn: 0,
     noShow: 0,
+    jolly: 0,
   };
-  const ids = new Set(
-    [tiles.occupancy, tiles.released, tiles.noShows].flatMap((m) => Object.keys(m).map(Number)),
-  );
+  const ids = new Set([
+    ...[tiles.occupancy, tiles.released, tiles.noShows].flatMap((m) => Object.keys(m).map(Number)),
+    ...tiles.jolly,
+  ]);
   for (const id of ids) {
     const kind = tileKind(id, tiles, date);
-    if (kind?.occupied) counts[kind.badge.type] += 1;
+    if (kind?.occupied || kind?.badge.type === "jolly") counts[kind.badge.type] += 1;
     else if (tiles.released[id]) counts.released += 1;
     const status = tileStatus(id, tiles, date, today)?.status.type;
     if (status === "checkedIn" || status === "noShow") counts[status] += 1;

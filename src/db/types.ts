@@ -169,6 +169,7 @@ export interface Spot {
   created_at: Generated<Timestamp>;
   id: Generated<number>;
   included_sunbeds: Generated<number>;
+  jolly: Generated<boolean>;
   kind: Generated<SpotKind>;
   line_id: number;
   max_sunbeds: Generated<number>;

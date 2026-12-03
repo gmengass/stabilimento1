@@ -74,7 +74,7 @@ export interface Clash {
 
 export type CreateResult =
   | { ok: true; bookingId: number }
-  | { ok: false; error: "invalid" | "sunbeds" | "past" }
+  | { ok: false; error: "invalid" | "sunbeds" | "past" | "jolly" }
   | { ok: false; error: "taken"; clashes: Clash[] }
   | { ok: false; error: "stock"; days: OverStockDay[] };
 
@@ -121,10 +121,10 @@ async function sunbedsFit(
   db: Kysely<DB>,
   spots: { spotId: number; sunbeds: number }[],
   lock = false,
-): Promise<"ok" | "sunbeds" | "mixedAreas"> {
+): Promise<"ok" | "sunbeds" | "mixedAreas" | "jolly"> {
   const query = db
     .selectFrom("spot")
-    .select(["id", "max_sunbeds", "area_id"])
+    .select(["id", "max_sunbeds", "area_id", "jolly"])
     .where(
       "id",
       "in",
@@ -137,6 +137,8 @@ async function sunbedsFit(
   const max = new Map(rows.map((row) => [row.id, row.max_sunbeds]));
   // One booking stays in one beach space: umbrella numbers repeat across spaces.
   if (new Set(rows.map((row) => row.area_id)).size > 1) return "mixedAreas";
+  // A jolly is kept free for emergencies (ADR 0036): staff clear the mark first.
+  if (rows.some((row) => row.jolly)) return "jolly";
   const fits = spots.every((s) => max.has(s.spotId) && s.sunbeds <= (max.get(s.spotId) ?? 0));
   return fits ? "ok" : "sunbeds";
 }
@@ -183,7 +185,7 @@ export async function checkStock(
 
 /** The sunbed limits or the season's dates changed between the first check and the insert. */
 class Stale extends Error {
-  constructor(readonly reason: "sunbeds" | "invalid") {
+  constructor(readonly reason: "sunbeds" | "invalid" | "jolly") {
     super(reason);
   }
 }
@@ -209,7 +211,8 @@ async function seasonStillCovers(tx: Kysely<DB>, booking: BookingToWrite): Promi
 async function insertBooking(db: Kysely<DB>, userId: string, booking: BookingToWrite) {
   return db.transaction().execute(async (tx) => {
     if (!(await seasonStillCovers(tx, booking))) throw new Stale("invalid");
-    if ((await sunbedsFit(tx, booking.spots, true)) !== "ok") throw new Stale("sunbeds");
+    const fit = await sunbedsFit(tx, booking.spots, true);
+    if (fit !== "ok") throw new Stale(fit === "jolly" ? "jolly" : "sunbeds");
     const { id } = await tx
       .insertInto("booking")
       .values({
@@ -297,6 +300,7 @@ export async function bookSpots(
   const fit = await sunbedsFit(db, booking.spots);
   if (fit === "mixedAreas") return { ok: false, error: "invalid" };
   if (fit === "sunbeds") return { ok: false, error: "sunbeds" };
+  if (fit === "jolly") return { ok: false, error: "jolly" };
 
   const spotIds = booking.spots.map((s) => s.spotId);
   for (let attempt = 1; ; attempt++) {
