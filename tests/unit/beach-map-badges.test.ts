@@ -5,9 +5,11 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import messages from "../../messages/en.json";
 import { BeachMap, type SpotView } from "@/components/beach-map";
+import { shortTime } from "@/components/tile-badges";
 import type { KindBadge, TileStatus } from "@/lib/beach/tile-badge";
 
-// Booking type top right, the day's status left of it, extras top left (ADR 0035).
+// Extras and a hold time on the top edge, the type over the top-right corner, check-in and
+// no-show on the right edge (ADR 0035).
 
 const spot = (position: number) => ({
   id: 100 + position,
@@ -64,14 +66,46 @@ describe("BeachMap booking-type badges", () => {
     );
   });
 
-  it("puts the status left of the type and the extras on the other side", () => {
+  it("puts the extras and a hold time on the top edge, the type above the corner", () => {
     const [tile] = renderMap([
-      { view: "checkedIn", kind: { type: "day" }, status: { type: "checkedIn" } },
+      { view: "booked", kind: { type: "day" }, status: { type: "hold", time: "11:00" } },
     ]);
-    const marks = [...tile.querySelectorAll("[data-testid^=tile-]")].map((el) =>
+    const top = tile.querySelector("[data-testid=tile-extras]")!.parentElement!;
+    const marks = [...top.querySelectorAll("[data-testid^=tile-]")].map((el) =>
       el.getAttribute("data-testid"),
     );
-    expect(marks).toEqual(["tile-extras", "tile-status", "tile-kind"]);
+    expect(marks).toEqual(["tile-extras", "tile-status"]);
+    const corner = tile.querySelector("[data-testid=tile-kind]")!.parentElement!;
+    expect(corner.className).toContain("bottom-[calc(100%-4px)]");
+    expect(corner.className).toContain("-right-0.5");
+  });
+
+  it.each(["checkedIn", "noShow"] as const)(
+    "keeps a %s mark off the top edge, on the right edge beside the number",
+    (type) => {
+      const [tile] = renderMap([{ view: "booked", kind: { type: "day" }, status: { type } }]);
+      const top = tile.querySelector("[data-testid=tile-extras]")!.parentElement!;
+      const status = tile.querySelector("[data-testid=tile-status]")!;
+      expect(top.contains(status)).toBe(false);
+      expect(status.parentElement?.className).toContain("top-1/2");
+      expect(status.parentElement?.className).toContain("right-0.5");
+    },
+  );
+
+  it("writes a hold time on the hour short", () => {
+    const [tile] = renderMap([
+      { view: "booked", kind: { type: "day" }, status: { type: "hold", time: "11:00" } },
+    ]);
+    expect(tile.querySelector("[data-testid=tile-status]")?.textContent).toBe("11h");
+    expect(tile.querySelector(".sr-only")?.textContent).toContain("status hold");
+  });
+
+  it.each([
+    ["09:00", "9h"],
+    ["10:30", "10:30"],
+    ["12:05", "12:05"],
+  ])("shortTime(%s) is %s", (time, short) => {
+    expect(shortTime(time)).toBe(short);
   });
 
   it("shows a booking's own hold time as text", () => {

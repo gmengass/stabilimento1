@@ -51,9 +51,15 @@ export function KindMark({
   );
 }
 
+/** "11:00" → "11h", so a hold time on the hour leaves the extras room; "10:30" stays (ADR 0035). */
+export function shortTime(time: string): string {
+  const [hours, minutes] = time.split(":");
+  return minutes === "00" ? `${Number(hours)}h` : time;
+}
+
 /** The day's status in the tile's text colour (ADR 0035). */
 export function StatusMark({ status, size }: { status: TileStatus; size: Size }) {
-  const icon = size === "tile" ? "h-3 w-3 sun:h-4 sun:w-4" : "h-4 w-4";
+  const icon = size === "tile" ? "h-3 w-3" : "h-4 w-4";
   return (
     <span
       aria-hidden
@@ -63,7 +69,7 @@ export function StatusMark({ status, size }: { status: TileStatus; size: Size })
     >
       {status.type === "checkedIn" && <UserCheckIcon className={icon} />}
       {status.type === "noShow" && <ClockXIcon className={icon} />}
-      {status.type === "hold" && status.time}
+      {status.type === "hold" && (size === "tile" ? shortTime(status.time) : status.time)}
     </span>
   );
 }
