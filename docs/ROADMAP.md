@@ -95,7 +95,7 @@ Each item ships something staff can use on the box.
 - [x] Map badges: booking type on each tile (sun, days left, star), free counts only, a key
   under the counts (owner, 2026-12-03, ADR 0035)
 - [x] Jolly umbrellas: spares kept free for emergencies, set by any staff member from the map
-  (owner, 2026-12-03, ADR 0036)
+  (owner, 2026-12-03, ADR 0036); a jolly is for one day since v0.30.0 (ADR 0037)
 - [ ] Reports for the admin
 - [ ] Remote access via Tailscale: box setup, `.env` addresses, RUNBOOK steps (ADR 0003, ADR 0011)
 

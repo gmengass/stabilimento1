@@ -3,15 +3,15 @@
 Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
+
+## [0.30.0] - 2026-12-03
+Update with `scripts/update.sh v0.30.0` (migration `0022`, with a rollback; `update.sh` takes a
+dump first; no new APK). Includes the changes once planned as 0.20.3, which was never tagged.
 ### Changed
 - Map: a jolly is now for one day only, the day shown. Set it each day you need it; the next day the
-  umbrella is free to book. Umbrellas already marked jolly become today's jollies (ADR 0037,
-  migration `0022`, with a rollback).
+  umbrella is free to book. Umbrellas already marked jolly become today's jollies, unless booked
+  today (ADR 0037, migration `0022`, with a rollback).
 - Booking panel: the jolly switch shows just "Jolly" with the hat badge, without the explanation.
-
-## [0.20.3] - 2026-12-03
-Update with `scripts/update.sh v0.20.3` (no migration; no new APK).
-### Changed
 - Booking panel: the Remove button on each umbrella row shows only when two or more umbrellas
   are picked; with one umbrella, close the panel instead.
 - Booking panel: on phones and in the Arturo and Sera themes, the book button ("Prenota", or
