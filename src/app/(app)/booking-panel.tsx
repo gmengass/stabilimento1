@@ -11,6 +11,7 @@ import {
   type FormEvent,
 } from "react";
 import { useActing } from "@/components/acting";
+import { KindMark } from "@/components/tile-badges";
 import { defaultLocale, isLocale } from "@/i18n/config";
 import { formatBookingDate } from "@/i18n/format";
 import type { MapSpot } from "@/lib/beach/layout";
@@ -376,9 +377,9 @@ export function NewBookingForm(props: NewProps) {
           data-testid="jolly-switch"
           className="size-5"
         />
+        <KindMark badge={{ type: "jolly" }} size="key" />
         {t("jolly")}
       </label>
-      {jolly && <p className="-mt-2 text-sm text-gray-700 dark:text-gray-300">{t("jollyHint")}</p>}
       {jollyFailed && (
         <p role="alert" className="text-sm text-red-700 dark:text-red-400">
           {t("jollyFailed")}

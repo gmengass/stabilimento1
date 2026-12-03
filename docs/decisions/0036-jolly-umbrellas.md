@@ -13,7 +13,7 @@ quick book offered them and they counted as free.
 - An umbrella can be a **jolly** (`spot.jolly`, migration `0021`, with a rollback). The mark is
   per umbrella, for every day, until someone clears it.
 - **Any staff member** sets or clears it from the map: a free umbrella's panel has a "Jolly"
-  switch above the booking form. Turning it on saves at once and greys out the whole form;
+  switch with the hat badge above the booking form, and no other text (owner, 2026-12-03). Turning it on saves at once and greys out the whole form;
   turning it off saves at once and the form works again. With several umbrellas selected, the
   switch is on when any of them is a jolly and applies to all of them.
 - A jolly **can't be booked or moved onto** (error `jolly`), including as a season pass. Two

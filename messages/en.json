@@ -347,8 +347,7 @@
       "deckchairsOver": "{count, plural, one {# deckchair over} other {# deckchairs over}}"
     },
     "spotAndDeckchairs": "{spot} · {deckchairs}",
-    "jolly": "Jolly: kept free for emergencies",
-    "jollyHint": "A jolly can't be booked and isn't counted as free. Turn jolly off to book it.",
+    "jolly": "Jolly",
     "jollyFailed": "The jolly wasn't saved. Try again."
   },
   "areas": {
