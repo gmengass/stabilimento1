@@ -201,12 +201,17 @@ export function ClockXIcon({ className }: { className?: string }) {
   );
 }
 
-/** A playing card with a J: a jolly, the spare umbrella kept free (ADR 0036). */
+/** A jester's hat, solid so it reads at badge size: a jolly, the spare kept free (ADR 0036). */
 export function JokerIcon({ className }: { className?: string }) {
   return (
     <Icon className={className}>
-      <rect x="5" y="3" width="14" height="18" rx="2" />
-      <path d="M14 8v5.5a2.5 2.5 0 0 1-5 0" />
+      <path
+        fill="currentColor"
+        d="M7 18C7 9 4 6 2 13.5C4.5 9.5 9.5 9 12 18C14.5 9 19.5 9.5 22 13.5C20 6 17 9 17 18Z"
+      />
+      <path d="M6 18h12v3H6z" />
+      <circle fill="currentColor" cx="2" cy="15.6" r="1.8" />
+      <circle fill="currentColor" cx="22" cy="15.6" r="1.8" />
     </Icon>
   );
 }

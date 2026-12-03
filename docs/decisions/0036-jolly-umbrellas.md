@@ -19,8 +19,8 @@ quick book offered them and they counted as free.
 - A jolly **can't be booked or moved onto** (error `jolly`), including as a season pass. Two
   umbrellas of the same booking may still swap. Bookings it already had stay.
 - It **is not counted as free** and quick book never suggests it.
-- A free jolly tile is grey with a dashed outline and shows a **joker badge** (a playing card
-  with a J) in the badge corner; the key under the counts names it and counts free jollies.
+- A free jolly tile is grey with a dashed outline and shows a **joker badge** (a solid jester's
+  hat with two bells) in the badge corner; the key under the counts names it and counts free jollies.
 - Each change shows in the activity list ("made 106 a jolly"). It isn't undone from there: the
   switch is the undo.
 
