@@ -111,6 +111,18 @@ export async function ActivityPanel({ entries, viewer }: Props) {
             });
       case "unpaid":
         return t("unpaid", { user, name, spots });
+      case "extras":
+        return overStock(
+          t("extras", {
+            user,
+            name,
+            spots,
+            fromSunbeds: Number(detail.fromSunbeds),
+            toSunbeds: Number(detail.toSunbeds),
+            fromDeckchairs: Number(detail.fromDeckchairs),
+            toDeckchairs: Number(detail.toDeckchairs),
+          }),
+        );
       case "undo":
         return t("undo", { user, name, spots, action: entry.undoesAction ?? "other" });
       case "beach":

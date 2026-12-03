@@ -72,6 +72,27 @@ async function movedSince(tx: Kysely<DB>, bookingId: number, entryId: number): P
   return later !== undefined;
 }
 
+/**
+ * True when a sunbed and deckchair change after this entry still stands. Undoing an older move
+ * or change would then put back numbers the booking no longer has: undo the later change first.
+ */
+async function extrasSince(tx: Kysely<DB>, bookingId: number, entryId: number): Promise<boolean> {
+  const later = await tx
+    .selectFrom("audit_log")
+    .select("id")
+    .where("booking_id", "=", bookingId)
+    .where("action", "=", "extras")
+    .where("id", ">", entryId)
+    .where("undone_by_id", "is", null)
+    .executeTakeFirst();
+  return later !== undefined;
+}
+
+/** The change set sunbeds or deckchairs (a move, a sunbed change, or an undo of one). */
+function touchesExtras(change: RecordedChange): boolean {
+  return (change.spots ?? []).length > 0 || change.after.deckchairs !== undefined;
+}
+
 /** A move that changed the dates can only be undone while neither range has started. */
 function datesStarted(change: RecordedChange, today: string): boolean {
   const { before, after } = change;
@@ -295,6 +316,7 @@ async function setBooking(tx: Kysely<DB>, bookingId: number, state: BookingState
       ...(state.startDate !== undefined && { start_date: state.startDate }),
       ...(state.kind !== undefined && { kind: state.kind }),
       ...(state.holdUntil !== undefined && { hold_until: state.holdUntil }),
+      ...(state.deckchairs !== undefined && { deckchairs: state.deckchairs }),
       cancelled_at: cancelled ? new Date() : null,
       cancelled_by: cancelled ? userId : null,
     })
@@ -350,6 +372,7 @@ async function undoIn(
       "end_date",
       "kind",
       "hold_until",
+      "deckchairs",
       "paid_at",
       "paid_by",
       "paid_suggested_cents",
@@ -382,10 +405,15 @@ async function undoIn(
     (after.kind === undefined || booking.kind === after.kind) &&
     (after.holdUntil === undefined ||
       (booking.hold_until === null ? null : shortTime(booking.hold_until)) === after.holdUntil) &&
+    (after.deckchairs === undefined || booking.deckchairs === after.deckchairs) &&
     (await checkInsAsLeft(tx, bookingId, current.checkIns ?? [])) &&
     (await spotsAsLeft(tx, change)) &&
     (await daysAsLeft(tx, bookingId, current, today));
-  if (!unchanged || (await movedSince(tx, bookingId, entryId)))
+  if (
+    !unchanged ||
+    (await movedSince(tx, bookingId, entryId)) ||
+    (touchesExtras(change) && (await extrasSince(tx, bookingId, entryId)))
+  )
     return { ok: false, error: "changed" };
 
   const reverse = reversed(current);

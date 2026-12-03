@@ -294,7 +294,10 @@
       "stock": "Lettini o sdraie in magazzino non sufficienti.",
       "rateLimited": "Troppe azioni in poco tempo. Attendi un minuto e riprova.",
       "cancelled": "Questa prenotazione è stata annullata.",
-      "jolly": "Uno di questi ombrelloni è un jolly: togli prima il jolly."
+      "jolly": "Uno di questi ombrelloni è un jolly: togli prima il jolly.",
+      "changed": "La prenotazione è cambiata nel frattempo: controlla e riprova.",
+      "extrasUnchanged": "Nessuna modifica: lettini e sdraie sono già questi.",
+      "extrasEnded": "Questa prenotazione è già terminata: lettini e sdraie non si possono più cambiare."
     },
     "seasonPass": "Abbonamento stagionale",
     "firstDay": "Primo giorno",
@@ -348,7 +351,13 @@
     },
     "spotAndDeckchairs": "{spot} · {deckchairs}",
     "jolly": "Jolly",
-    "jollyFailed": "Il jolly non è stato salvato. Riprova."
+    "jollyFailed": "Il jolly non è stato salvato. Riprova.",
+    "editExtras": "Modifica lettini/sdraie",
+    "extrasTitle": "Lettini e sdraie",
+    "extrasSave": "Salva",
+    "extrasSaved": "Lettini e sdraie salvati.",
+    "extrasClose": "Chiudi",
+    "saveAnyway": "Salva comunque"
   },
   "areas": {
     "tabsLabel": "Spazi spiaggia",
@@ -450,7 +459,7 @@
     "setLastDay": "{user} ha fissato l'ultimo giorno dell'abbonamento di {name} al {date}",
     "release": "{user} ha liberato {days, plural, one {# giorno} other {# giorni}} dell'abbonamento di {name}, {dates}",
     "restore": "{user} ha restituito a {name} {days, plural, one {# giorno} other {# giorni}}, {dates}",
-    "undo": "{user} ha ripristinato com'era prima di {action, select, book {questa prenotazione} cancel {questo annullamento} set_last_day {questo ultimo giorno} release {questa liberazione} restore {questa restituzione} move {questo spostamento} check_in {questo arrivo} uncheck {questo arrivo tolto} hold {questo arrivo in ritardo} paid {questo pagato} unpaid {questo pagato tolto} other {questo ripristino}}: {name} ({spots})",
+    "undo": "{user} ha ripristinato com'era prima di {action, select, book {questa prenotazione} cancel {questo annullamento} set_last_day {questo ultimo giorno} release {questa liberazione} restore {questa restituzione} move {questo spostamento} check_in {questo arrivo} uncheck {questo arrivo tolto} hold {questo arrivo in ritardo} paid {questo pagato} unpaid {questo pagato tolto} extras {questa modifica di lettini e sdraie} other {questo ripristino}}: {name} ({spots})",
     "beach": "{user} ha modificato le impostazioni della spiaggia",
     "beachHold": "{user} ha impostato l'orario di arrivo alle {to} (prima {from})",
     "season": "{what, select, create {{user} ha aggiunto una stagione} remove {{user} ha eliminato una stagione} prices {{user} ha modificato il listino prezzi} other {{user} ha modificato una stagione}}",
@@ -488,6 +497,7 @@
     "paid": "{user} ha segnato {name} come pagato ({spots})",
     "paidAt": "{user} ha segnato {name} come pagato ({spots}), prezzo suggerito {price}",
     "unpaid": "{user} ha tolto il pagato a {name} ({spots})",
+    "extras": "{user} ha modificato lettini e sdraie di {name} ({spots}): lettini {fromSunbeds}→{toSunbeds}, sdraie {fromDeckchairs}→{toDeckchairs}",
     "beachWalkwayAdd": "{user} ha aggiunto un passaggio in {area}: posizione {position}, file {fromLine}–{toLine}",
     "beachWalkwayMove": "{user} ha modificato un passaggio in {area}: ora posizione {position}, file {fromLine}–{toLine}",
     "beachWalkwayRemove": "{user} ha tolto il passaggio in {area} in posizione {position}, file {fromLine}–{toLine}",

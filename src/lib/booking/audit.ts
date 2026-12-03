@@ -20,6 +20,7 @@ export type AuditAction =
   | "no_show"
   | "paid"
   | "unpaid"
+  | "extras"
   | "undo"
   | "beach"
   | "season";
@@ -49,6 +50,8 @@ export interface BookingState {
   holdUntil?: string | null;
   /** Recorded by a paid or unpaid tick (ADR 0029); others leave it out. */
   paid?: PaidState | null;
+  /** Recorded by a sunbed and deckchair change (ADR 0038); others leave it out. */
+  deckchairs?: number;
 }
 
 /** Who ticked a booking paid, when (ISO, UTC), and the suggested price then (ADR 0029). */
@@ -65,7 +68,10 @@ export interface CheckInFlag {
   after: boolean;
 }
 
-/** A booking_spot's flags before and after a move: whether it is one of the booking's umbrellas. */
+/**
+ * A booking_spot's flags before and after a move or a sunbed change: whether it is one of the
+ * booking's umbrellas, and its sunbeds.
+ */
 export interface SpotFlag {
   bookingSpotId: number;
   before: { current: boolean; sunbeds: number };

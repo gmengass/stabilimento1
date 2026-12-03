@@ -35,6 +35,7 @@ import {
   uncheckAction,
 } from "./booking-actions";
 import { PanelAction } from "./panel-action";
+import { ExtrasForm } from "./extras-form";
 import { PriceBox } from "./price-box";
 import { sunDanger, sunDangerFilled, sunPrimary, sunSecondary } from "@/components/button-classes";
 
@@ -65,6 +66,9 @@ export type ErrorKey =
   | "stock"
   | "cancelled"
   | "jolly"
+  | "changed"
+  | "extrasUnchanged"
+  | "extrasEnded"
   | "generic";
 export interface Failure {
   key: ErrorKey;
@@ -965,6 +969,7 @@ export function BookingDetails({ occupant, date, today, onClose, onMove }: Detai
       {!isPass && occupant.endDate >= today && date >= today && !occupant.checkedIn && (
         <HoldForm key={occupant.holdTime} occupant={occupant} />
       )}
+      {occupant.endDate >= today && <ExtrasForm occupant={occupant} />}
       {occupant.endDate >= today && (
         <button
           type="button"

@@ -178,8 +178,11 @@ export async function checkStock(
   to: string,
   uses: { sunbeds: boolean; deckchairs: boolean },
   allowed = false,
+  /** Only these days count: the ones the booking takes from stock (default: every day). */
+  onlyDays?: string[],
 ): Promise<number> {
-  const days = await overStock(tx, await areaOfBooking(tx, bookingId), from, to, uses);
+  const all = await overStock(tx, await areaOfBooking(tx, bookingId), from, to, uses);
+  const days = onlyDays ? all.filter((day) => onlyDays.includes(day.date)) : all;
   if (days.length > 0 && !allowed) throw new OverStock(days);
   return days.length;
 }
@@ -427,7 +430,14 @@ export interface Occupant {
   /** Days the holder gave back, counted from spot_day so it can't drift (ADR 0004). */
   releasedDays: number;
   /** Every umbrella in the booking with its sunbeds, so staff see the whole group. */
-  spots: { spotId: number; number: number; sunbeds: number; kind: SpotKind }[];
+  spots: {
+    spotId: number;
+    number: number;
+    sunbeds: number;
+    /** The umbrella's limit, for changing the sunbeds (ADR 0038). */
+    maxSunbeds: number;
+    kind: SpotKind;
+  }[];
   /** Deckchairs asked for with the booking (ADR 0020). */
   deckchairs: number;
   /** Checked in on the day loaded (ADR 0015). */
@@ -501,7 +511,7 @@ async function loadSpotDays(
         .select(
           sql<Occupant["spots"]>`json_agg(
             json_build_object('spotId', s.id, 'number', s.number, 'sunbeds', other.sunbeds,
-              'kind', s.kind)
+              'maxSunbeds', s.max_sunbeds, 'kind', s.kind)
               order by s.number
           )`.as("spots"),
         )
