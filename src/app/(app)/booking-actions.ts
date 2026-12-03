@@ -15,6 +15,7 @@ import type {
   RestoreNoShowResult,
   UncheckResult,
 } from "@/lib/booking/check-in";
+import { editExtras, type EditExtrasResult } from "@/lib/booking/extras";
 import { moveBooking, type MoveResult } from "@/lib/booking/move";
 import { setPaid, type PaidResult } from "@/lib/booking/paid";
 import * as passes from "@/lib/booking/passes";
@@ -62,6 +63,16 @@ export async function moveBookingAction(input: unknown): Promise<MoveResult | Re
   if (!actor.ok) return actor;
   const result = await moveBooking(getDb(), actor.actorId, input);
   if (result.ok) revalidatePath("/");
+  return result;
+}
+
+/** Any staff member changes a booking's sunbeds and deckchairs (ADR 0038); it can be undone. */
+export async function editExtrasAction(input: unknown): Promise<EditExtrasResult | Refused> {
+  const actor = await actorFor();
+  if (!actor.ok) return actor;
+  const result = await editExtras(getDb(), actor.actorId, input);
+  // A refused save over someone else's change shows the booking as it is now.
+  if (result.ok || result.error === "changed" || result.error === "notFound") revalidatePath("/");
   return result;
 }
 
