@@ -3,6 +3,7 @@
 - Status: Accepted (owner, 2026-12-03)
 - Date: 2026-12-03
 - Builds on: [ADR 0035](0035-tile-badges.md) (badges and the key under the counts)
+- Amended 2026-12-03 by [ADR 0037](0037-daily-jolly.md): a jolly is set for one day.
 
 ## Context
 The club keeps a few umbrellas free so the desk can solve a problem on the spot: a broken
