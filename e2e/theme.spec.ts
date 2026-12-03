@@ -236,5 +236,5 @@ test("a multi-day booking counts down its days left, and the key names each badg
   const legend = page.getByTestId("day-legend");
   await expect(legend.getByTestId("legend-multiDay")).toBeVisible();
   await legend.locator("summary").click();
-  await expect(legend.locator("li")).toHaveCount(6);
+  await expect(legend.locator("li")).toHaveCount(7);
 });

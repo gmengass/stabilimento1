@@ -61,6 +61,7 @@ const tiles = (more: Partial<DayTiles>): DayTiles => ({
   occupancy: {},
   released: {},
   noShows: {},
+  jolly: new Set(),
   ...more,
 });
 
@@ -93,6 +94,12 @@ describe("tileKind", () => {
       noShows: { 2: booking("day") },
     });
     expect(tileKind(1, rebooked, DATE)?.badge).toEqual({ type: "day" });
+  });
+
+  it("shows the joker on a free jolly, and the booking on one that still holds it", () => {
+    const shown = tiles({ occupancy: { 2: booking("day") }, jolly: new Set([1, 2]) });
+    expect(tileKind(1, shown, DATE)).toEqual({ badge: { type: "jolly" }, occupied: false });
+    expect(tileKind(2, shown, DATE)?.badge).toEqual({ type: "day" });
   });
 
   it("shows nothing on a free tile", () => {
@@ -157,6 +164,12 @@ describe("legendCounts", () => {
       released: 2,
       checkedIn: 2,
       noShow: 2,
+      jolly: 0,
     });
+  });
+
+  it("counts a free jolly, not one that still holds a booking", () => {
+    const day = tiles({ occupancy: { 1: booking("day") }, jolly: new Set([1, 2, 3]) });
+    expect(legendCounts(day, DATE, TODAY)).toMatchObject({ day: 1, jolly: 2 });
   });
 });

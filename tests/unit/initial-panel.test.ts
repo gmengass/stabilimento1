@@ -10,6 +10,7 @@ const spot = (id: number): MapSpot => ({
   kind: "umbrella",
   includedSunbeds: 2,
   maxSunbeds: 3,
+  jolly: false,
 });
 const lines: MapLine[] = [{ number: 1, spots: [spot(1), spot(2), spot(3)] }];
 

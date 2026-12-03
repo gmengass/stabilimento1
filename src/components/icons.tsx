@@ -201,6 +201,16 @@ export function ClockXIcon({ className }: { className?: string }) {
   );
 }
 
+/** A playing card with a J: a jolly, the spare umbrella kept free (ADR 0036). */
+export function JokerIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <rect x="5" y="3" width="14" height="18" rx="2" />
+      <path d="M14 8v5.5a2.5 2.5 0 0 1-5 0" />
+    </Icon>
+  );
+}
+
 /** A person walking: a walkway on the map (ADR 0034). */
 export function WalkIcon({ className }: { className?: string }) {
   return (

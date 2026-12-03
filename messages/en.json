@@ -133,6 +133,7 @@
     "legendReleased": "Released by pass holders: {count}",
     "spotCheckedIn": "Umbrella {number}, {name}, checked in",
     "spotNoShow": "Umbrella {number}, free: {name} is a no-show",
+    "spotJolly": "Umbrella {number}, jolly: kept free for emergencies",
     "legendCheckedIn": "Checked in: {count}",
     "legendNoShow": "No-shows: {count}",
     "legendDay": "One day: {count}",
@@ -144,6 +145,8 @@
     "legendReleasedName": "Day given back by a pass holder",
     "legendCheckedInName": "Checked in",
     "legendNoShowName": "No-show: its booking's badge stays, faded",
+    "legendJolly": "Jolly: {count}",
+    "legendJollyName": "Jolly: a spare umbrella kept free for emergencies",
     "badgeDay": "one day",
     "badgeDaysLeft": "{count, plural, one {last day} other {# days left}}",
     "badgeHold": "hold {time}",
@@ -290,7 +293,8 @@
       "invalidHold": "Enter a time like 13:30.",
       "stock": "Not enough sunbeds or deckchairs in stock.",
       "rateLimited": "Too many actions in a short time. Wait a minute and try again.",
-      "cancelled": "This booking was cancelled."
+      "cancelled": "This booking was cancelled.",
+      "jolly": "One of these umbrellas is a jolly: turn jolly off first."
     },
     "seasonPass": "Season pass",
     "firstDay": "First day",
@@ -341,7 +345,10 @@
       "sunbedsOver": "{count, plural, one {# sunbed over} other {# sunbeds over}}",
       "deckchairsOver": "{count, plural, one {# deckchair over} other {# deckchairs over}}"
     },
-    "spotAndDeckchairs": "{spot} · {deckchairs}"
+    "spotAndDeckchairs": "{spot} · {deckchairs}",
+    "jolly": "Jolly: kept free for emergencies",
+    "jollyHint": "A jolly can't be booked and isn't counted as free. Turn jolly off to book it.",
+    "jollyFailed": "The jolly wasn't saved. Try again."
   },
   "areas": {
     "tabsLabel": "Beach spaces",
@@ -485,7 +492,9 @@
     "beachWalkwayMove": "{user} changed a walkway in {area}: now position {position}, lines {fromLine}–{toLine}",
     "beachWalkwayRemove": "{user} removed the walkway in {area} at position {position}, lines {fromLine}–{toLine}",
     "beachWalkwayRemoved": "removed {numbers}",
-    "beachWalkwayRestored": "put back {numbers}"
+    "beachWalkwayRestored": "put back {numbers}",
+    "beachJollyOn": "{user} made {numbers} in {area} a jolly",
+    "beachJollyOff": "{user} turned jolly off for {numbers} in {area}"
   },
   "search": {
     "label": "Find a booking by name or phone",

@@ -5,6 +5,7 @@ import { getDb } from "@/db/client";
 import { resolveActor } from "@/lib/auth/acting";
 import { withinLimit } from "@/lib/auth/request-limits";
 import { readCurrentUser } from "@/lib/auth/session";
+import { setJolly, type JollyResult } from "@/lib/beach/jolly";
 import * as bookings from "@/lib/booking/bookings";
 import type { CancelResult, CreateResult } from "@/lib/booking/bookings";
 import * as checkIns from "@/lib/booking/check-in";
@@ -141,6 +142,15 @@ export async function setPaidAction(input: unknown): Promise<PaidResult | Refuse
   if (!actor.ok) return actor;
   const result = await setPaid(getDb(), actor.actorId, input);
   if (result.ok || refreshes(result.error)) revalidatePath("/");
+  return result;
+}
+
+/** Any staff member marks umbrellas as jolly or clears it (ADR 0036), from the map. */
+export async function setJollyAction(input: unknown): Promise<JollyResult | Refused> {
+  const actor = await actorFor();
+  if (!actor.ok) return actor;
+  const result = await setJolly(getDb(), actor.actorId, input);
+  if (result.ok) revalidatePath("/");
   return result;
 }
 

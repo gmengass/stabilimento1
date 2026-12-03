@@ -47,11 +47,11 @@ test("a season pass without a last day runs to the season's end and can be ended
   await expect(panel.locator('input[name="endDate"]')).toHaveValue(FIRST_DAY);
   // The season-pass option sits below the dates (owner, 2026-11-25).
   const below = await panel.locator('input[name="endDate"]').evaluate((end) => {
-    const box = end.closest("form")!.querySelector('input[type="checkbox"]')!;
+    const box = end.closest("form")!.querySelector('[data-testid="booking-pass"]')!;
     return Boolean(end.compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING);
   });
   expect(below).toBe(true);
-  await panel.locator('input[type="checkbox"]').check();
+  await panel.getByTestId("booking-pass").check();
   await expect(panel.locator('input[name="startDate"]')).toHaveValue(FIRST_DAY);
   await expect(panel.locator('input[name="endDate"]')).toHaveValue("");
   await panel.locator('input[name="customerName"]').fill(customer);
@@ -91,7 +91,7 @@ test("quick book sells a season pass that runs to the season's end", async ({ pa
   const suggestion = page.getByTestId("quick-book-suggestion");
   const [number = ""] = (await suggestion.innerText()).match(/\b\d{3}\b/g) ?? [];
   const form = panel.locator("form");
-  await expect(form.locator('input[type="checkbox"]')).toBeChecked();
+  await expect(form.getByTestId("booking-pass")).toBeChecked();
   await expect(form.locator('input[name="startDate"]')).toHaveValue(day);
   await expect(form.locator('input[name="endDate"]')).toHaveValue("");
   await form.locator('button[type="submit"]').click();

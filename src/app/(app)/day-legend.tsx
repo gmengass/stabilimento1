@@ -9,7 +9,8 @@ type LegendKey =
   | "legendSeason"
   | "legendReleased"
   | "legendCheckedIn"
-  | "legendNoShow";
+  | "legendNoShow"
+  | "legendJolly";
 
 const statusIcon = "h-5 w-5";
 
@@ -41,6 +42,7 @@ const items: Item[] = [
   },
   { key: "legendCheckedIn", count: "checkedIn", mark: <UserCheckIcon className={statusIcon} /> },
   { key: "legendNoShow", count: "noShow", mark: <ClockXIcon className={statusIcon} /> },
+  { key: "legendJolly", count: "jolly", mark: <KindMark badge={{ type: "jolly" }} size="key" /> },
 ];
 
 /**

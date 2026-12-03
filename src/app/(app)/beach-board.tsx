@@ -96,13 +96,15 @@ export function BeachBoard({
   const [notice, setNotice] = useState<"taken" | "gone" | "targetTaken" | null>(null);
   const [syncedDate, setSyncedDate] = useState(date);
   const open = Object.values(occupancy).find((o) => o.bookingId === openBooking);
-  const freeSelected = selected.filter((s) => !occupancy[s.id]);
+  const spotById = new Map(lines.flatMap((line) => line.spots.map((s) => [s.id, s])));
+  // Fresh from the map: a jolly set or cleared here or on another tablet shows at once.
+  const freeSelected = selected.filter((s) => !occupancy[s.id]).map((s) => spotById.get(s.id) ?? s);
 
   // A change made elsewhere can leave state pointing at what is gone: umbrellas booked by
   // someone else, or the open booking cancelled or moved. Drop it for good (a spot freed again
   // must not come back selected) and say so, unless the user just changed the day.
   const bookingGone = openBooking !== null && !open;
-  const selectionStale = freeSelected.length !== selected.length;
+  const selectionStale = selected.some((s) => occupancy[s.id]);
   const targetsStale =
     !!targets &&
     Object.values(targets).some(
@@ -129,8 +131,6 @@ export function BeachBoard({
     }
     setNotice(bookingGone ? "gone" : targetsStale ? "targetTaken" : "taken");
   }
-
-  const spotById = new Map(lines.flatMap((line) => line.spots.map((s) => [s.id, s])));
 
   function showSuggestion(next: QuickBookPick, index: number) {
     lastSpotId.current = null;
@@ -178,6 +178,7 @@ export function BeachBoard({
     if (!open || !targets || moveFor === null) return;
     const occupant = occupancy[spot.id];
     if (occupant && occupant.bookingId !== open.bookingId) return;
+    if (!occupant && spot.jolly) return;
     const next = Object.fromEntries(
       Object.entries(targets).filter(([, target]) => target.spotId !== spot.id),
     ) as MoveTargets;
@@ -248,11 +249,13 @@ export function BeachBoard({
     if (occupant?.checkedIn && occupant.kind !== "season") return "checkedIn";
     if (occupant) return occupant.kind === "season" ? "season" : "booked";
     if (freeSelected.some((s) => s.id === spot.id)) return "selected";
+    if (spot.jolly) return "jolly";
     if (noShows[spot.id]) return "noShow";
     return released[spot.id] ? "released" : "free";
   }
 
-  const tiles = { occupancy, released, noShows };
+  const jolly = new Set([...spotById.values()].filter((s) => s.jolly).map((s) => s.id));
+  const tiles = { occupancy, released, noShows, jolly };
 
   /** Words for screen readers; a free tile's view label already names who left it. */
   function kindOf(spot: MapSpot) {
