@@ -189,6 +189,34 @@ describe("a jolly is kept free", () => {
     ).toEqual({ ok: false, error: "jolly" });
   });
 
+  it("lets two umbrellas of one booking swap when one of them is a jolly", async () => {
+    await setJolly(db, USER, { spotIds: [await spotId(106)], jolly: false });
+    const [a, b] = [await spotId(105), await spotId(106)];
+    const booked = await createBooking(
+      db,
+      USER,
+      {
+        customerName: "Verdi",
+        startDate: DAY,
+        endDate: DAY,
+        spots: [
+          { spotId: a, sunbeds: 2 },
+          { spotId: b, sunbeds: 1 },
+        ],
+      },
+      TODAY,
+    );
+    if (!booked.ok) throw new Error("booking");
+    await setJolly(db, USER, { spotIds: [b], jolly: true });
+    const swap = [
+      { fromSpotId: a, toSpotId: b },
+      { fromSpotId: b, toSpotId: a },
+    ];
+    expect(
+      (await moveBooking(db, USER, { bookingId: booked.bookingId, spots: swap }, TODAY)).ok,
+    ).toBe(true);
+  });
+
   it("is not counted as free, and is never suggested by quick book", async () => {
     const counts = await loadDayCounts(db, areaId, DAY);
     expect(counts.umbrellas).toEqual({ free: 11, total: 12 });

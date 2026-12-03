@@ -207,10 +207,11 @@ export function NewBookingForm(props: NewProps) {
   // The switch shows the change at once; the map's refresh then confirms it (ADR 0036).
   const [jolly, showJolly] = useOptimistic(spots.some((s) => s.jolly));
   const [jollyFailed, setJollyFailed] = useState(false);
+  const [savingJolly, startJolly] = useTransition();
 
   function toggleJolly(checked: boolean) {
     setJollyFailed(false);
-    startTransition(async () => {
+    startJolly(async () => {
       showJolly(checked);
       try {
         const spotIds = spots.map((s) => s.id);
@@ -337,7 +338,7 @@ export function NewBookingForm(props: NewProps) {
         <input
           type="checkbox"
           checked={jolly}
-          disabled={pending}
+          disabled={pending || savingJolly}
           onChange={(e) => toggleJolly(e.target.checked)}
           data-testid="jolly-switch"
           className="size-5"

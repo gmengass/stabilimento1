@@ -32,5 +32,7 @@ quick book offered them and they counted as free.
 - **A jolly per day**: more to set every morning; the spares are the same all season.
 
 ## Consequences
-- Undoing a cancel can put a booking back on an umbrella made jolly since; it is allowed (the
-  booking was there first).
+- Undoing a change (a cancel, a move) can put a booking back on an umbrella made jolly since; it
+  is allowed, as the booking was there first.
+- A free jolly shows only the joker, even on a day someone didn't arrive or a pass holder gave
+  back; the key counts it as a jolly.

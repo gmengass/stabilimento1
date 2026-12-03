@@ -78,6 +78,8 @@ export function tileStatus(
 ): { status: TileStatus; occupied: boolean } | undefined {
   const occupant = tiles.occupancy[spotId];
   const occupied = Boolean(occupant);
+  // A free jolly shows only the joker: whoever left it free no longer matters (ADR 0036).
+  if (!occupant && tiles.jolly.has(spotId)) return undefined;
   if (tiles.noShows[spotId]) return { status: { type: "noShow" }, occupied };
   if (!occupant) return undefined;
   if (occupant.checkedIn) return { status: { type: "checkedIn" }, occupied };

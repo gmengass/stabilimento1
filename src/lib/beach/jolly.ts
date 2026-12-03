@@ -28,12 +28,14 @@ export async function setJolly(
     const spots = await tx
       .selectFrom("spot")
       .innerJoin("area", "area.id", "spot.area_id")
-      .select(["spot.id", "spot.kind", "spot.retired_at", "area.name as area"])
+      .select(["spot.id", "spot.kind", "spot.retired_at", "spot.area_id", "area.name as area"])
       .where("spot.id", "in", spotIds)
+      // Same order as every other spot lock, so two tablets can't deadlock.
+      .orderBy("spot.id")
       .forUpdate("spot")
       .execute();
     const usable = spots.filter((s) => s.kind === "umbrella" && !s.retired_at);
-    if (usable.length !== new Set(spotIds).size || new Set(usable.map((s) => s.area)).size > 1)
+    if (usable.length !== new Set(spotIds).size || new Set(usable.map((s) => s.area_id)).size > 1)
       return { ok: false, error: "invalid" } as const;
     const changed = await tx
       .updateTable("spot")

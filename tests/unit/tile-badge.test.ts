@@ -126,6 +126,12 @@ describe("tileStatus", () => {
     });
   });
 
+  it("shows nothing but the joker on a free jolly, even after a no-show", () => {
+    const shown = tiles({ noShows: { 1: booking("day") }, jolly: new Set([1]) });
+    expect(tileStatus(1, shown, DATE, TODAY)).toBeUndefined();
+    expect(legendCounts(shown, DATE, TODAY)).toMatchObject({ jolly: 1, noShow: 0 });
+  });
+
   it("shows a check-in", () => {
     const shown = tiles({ occupancy: { 1: booking("day", { checkedIn: true }) } });
     expect(tileStatus(1, shown, DATE, TODAY)?.status).toEqual({ type: "checkedIn" });
