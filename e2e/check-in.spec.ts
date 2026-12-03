@@ -65,6 +65,24 @@ test("a one-day booking for today is checked in as it is made", async ({ page })
   await expect(panel.getByTestId("uncheck")).toBeVisible();
 });
 
+test("check in now sits above the fields, the jolly switch below them (ADR 0036)", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const number = await lastFree(page);
+  const panel = page.locator("aside");
+  await spotButton(page, number).click();
+  const top = async (selector: string) => (await panel.locator(selector).boundingBox())!.y;
+  const checkIn = await top('[data-testid="booking-check-in"]');
+  const name = await top('input[name="customerName"]');
+  const lastDay = await top('input[name="endDate"]');
+  const jolly = await top('[data-testid="jolly-switch"]');
+  const notes = await top('textarea[name="notes"]');
+  expect(checkIn).toBeLessThan(name);
+  expect(lastDay).toBeLessThan(jolly);
+  expect(jolly).toBeLessThan(notes);
+});
+
 test("the check-in choice is hidden when the booking is not for today alone", async ({ page }) => {
   await page.goto("/");
   const number = await lastFree(page);

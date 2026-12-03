@@ -4,6 +4,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: [SemVer](ht
 
 ## [Unreleased]
 ### Changed
+- Booking panel: "Check in now" sits above the booking fields and the jolly switch below them,
+  before the notes (ADR 0036).
 - Map tiles: the booking-type badge sits above the top-right corner, check-in and no-show sit on
   the right edge beside the number, and the top edge is left to the extras (+L, +S) and the hold
   time, so extras show again. A hold time on the hour is written short ("11h") (ADR 0035).

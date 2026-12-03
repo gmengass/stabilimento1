@@ -372,23 +372,19 @@ export function NewBookingForm(props: NewProps) {
           </li>
         ))}
       </ul>
-      <label className="flex min-h-11 items-center gap-2 text-sm font-semibold">
-        <input
-          type="checkbox"
-          checked={jolly}
-          // A jolly is for the day shown, today or later (ADR 0037).
-          disabled={pending || savingJolly || date < today}
-          onChange={(e) => toggleJolly(e.target.checked)}
-          data-testid="jolly-switch"
-          className="size-5"
-        />
-        <KindMark badge={{ type: "jolly" }} size="key" />
-        {t("jolly")}
-      </label>
-      {jollyFailed && (
-        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
-          {t("jollyFailed")}
-        </p>
+      {/* Check-in sits above the fields, the jolly switch below them (ADR 0036). */}
+      {startsToday && (
+        <label className={`flex min-h-11 items-center gap-2 text-sm ${jolly ? "opacity-50" : ""}`}>
+          <input
+            type="checkbox"
+            checked={checkIn}
+            disabled={jolly}
+            onChange={(e) => setCheckIn(e.target.checked)}
+            data-testid="booking-check-in"
+            className="size-5"
+          />
+          {t("checkInNow")}
+        </label>
       )}
       {/* A jolly isn't booked: the form greys out until the switch is off (ADR 0036, 0037). */}
       <fieldset
@@ -488,18 +484,30 @@ export function NewBookingForm(props: NewProps) {
             {t("seasonPass")}
           </label>
         )}
-        {startsToday && (
-          <label className="flex min-h-11 items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={checkIn}
-              onChange={(e) => setCheckIn(e.target.checked)}
-              data-testid="booking-check-in"
-              className="size-5"
-            />
-            {t("checkInNow")}
-          </label>
-        )}
+      </fieldset>
+      {/* Outside both fieldsets: it must stay usable while the form is greyed out. */}
+      <label className="flex min-h-11 items-center gap-2 text-sm font-semibold">
+        <input
+          type="checkbox"
+          checked={jolly}
+          // A jolly is for the day shown, today or later (ADR 0037).
+          disabled={pending || savingJolly || date < today}
+          onChange={(e) => toggleJolly(e.target.checked)}
+          data-testid="jolly-switch"
+          className="size-5"
+        />
+        <KindMark badge={{ type: "jolly" }} size="key" />
+        {t("jolly")}
+      </label>
+      {jollyFailed && (
+        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
+          {t("jollyFailed")}
+        </p>
+      )}
+      <fieldset
+        disabled={jolly}
+        className={`flex min-w-0 flex-col gap-3 ${jolly ? "opacity-50" : ""}`}
+      >
         <label className="flex flex-col gap-1 text-sm">
           {t("notes")}
           <textarea name="notes" maxLength={500} rows={2} className={field} />
