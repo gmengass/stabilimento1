@@ -6,7 +6,7 @@ import type { MapLine, MapSpot } from "@/lib/beach/layout";
 import type { KindBadge, SpotView, TileStatus } from "@/lib/beach/tile-badge";
 import { gridColumnOf } from "@/lib/beach/columns";
 import { covers, type WalkwaySpan } from "@/lib/beach/walkway-cells";
-import { WalkIcon, WavesIcon } from "./icons";
+import { JokerIcon, WalkIcon, WavesIcon } from "./icons";
 import { KindMark, StatusMark } from "./tile-badges";
 
 export type { SpotView };
@@ -159,6 +159,8 @@ export function BeachMap({
                 const kind = kindOf?.(spot);
                 const status = statusOf?.(spot);
                 const extras = extrasOf?.(spot);
+                // A free jolly has no name: its hat takes the name's place, large (ADR 0036).
+                const jolly = kind?.badge.type === "jolly";
                 return (
                   <li
                     key={spot.id}
@@ -177,6 +179,11 @@ export function BeachMap({
                       className={`relative flex h-14 focus-visible:outline-black focus-visible:outline-offset-[-2px] focus-visible:shadow-[inset_0_0_0_2px_#fff] w-full flex-col items-center justify-center rounded border pt-3 sun:pt-5 text-sm font-semibold sun:h-[4.5rem] sun:rounded-lg sun:border-[3px] sun:text-[18px] sun:font-medium ${sunFocus} ${viewClass[view]} ${sunClass[view]}`}
                     >
                       <span aria-hidden>{spot.number}</span>
+                      {jolly && (
+                        <span aria-hidden data-testid="tile-kind" data-kind="jolly">
+                          <JokerIcon className="h-5 w-5 sun:h-6 sun:w-6" />
+                        </span>
+                      )}
                       {caption && (
                         <span
                           aria-hidden
@@ -193,7 +200,7 @@ export function BeachMap({
                         )}
                         <span className="ml-auto flex items-center gap-0.5">
                           {status && <StatusMark status={status.status} size="tile" />}
-                          {kind && (
+                          {kind && !jolly && (
                             <KindMark badge={kind.badge} size="tile" faded={fadedViews.has(view)} />
                           )}
                         </span>
