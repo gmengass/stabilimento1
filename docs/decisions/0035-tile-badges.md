@@ -45,9 +45,12 @@ booked tiles. The marks now sit apart:
 - The **booking type** sits above the top-right corner, over the empty right end of the line's
   label row, overlapping the tile by a few pixels. It takes nothing from inside the tile.
 - **Checked in** and **no-show** sit on the right edge, halfway down, beside the number. The number
-  and the name do not move.
+  and the name do not move. On sun tiles the icon is 12px, as on the plain tiles (was 16px), so
+  it does not touch a three-digit number on a 64px tile.
 - The **extras** (ADR 0023) keep the top edge on the left; a **hold time** sits on its right. A
   booking shows a hold time or a check-in, never both. A time on the hour is written short
   ("11h"); other times stay as they are ("10:30"). Screen readers still hear the full time.
 - In Arturo and Sera, "+2L +2S" with a hold time still does not fit: the extras are cut ("+2…").
+- On a map at its narrowest, a wide badge on a line's first tile can cover the end of a long
+  label ("Fila 10"). Screen readers keep the line's name.
 

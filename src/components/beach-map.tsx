@@ -68,7 +68,7 @@ interface Props {
   viewOf: (spot: MapSpot) => SpotView;
   /** Short text under the number, e.g. the customer's name. */
   captionOf: (spot: MapSpot) => string | undefined;
-  /** The booking type in the top-right corner (ADR 0035), with its words for screen readers. */
+  /** The booking type above the top-right corner (ADR 0035), with its words for screen readers. */
   kindOf?: (spot: MapSpot) => { badge: KindBadge; label: string } | undefined;
   /** The day's status: checked in or no-show on the right edge, a hold time on top (ADR 0035). */
   statusOf?: (spot: MapSpot) => { status: TileStatus; label: string } | undefined;
@@ -135,7 +135,7 @@ export function BeachMap({
               {t("line", { number: line.number })}
             </h2>
             <ol
-              className="grid gap-1 pr-0.5"
+              className="grid gap-1 pr-1"
               style={{ gridTemplateColumns: `repeat(${columns}, minmax(var(--tile-min), 1fr))` }}
             >
               {pathCells[index].map((position) => (
