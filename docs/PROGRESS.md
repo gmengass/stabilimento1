@@ -1,7 +1,6 @@
 # Progress
 > Rewritten (not appended) at every `/wrap-up`. Keep under 40 lines. Git history keeps old versions.
 ## Current state
-- `v0.20.3` ready to tag on `main` after #150 and #151 (panel buttons; no migration, no new APK).
 - `v0.20.2` tagged 2026-12-03 on `main` after #147 and #148 (jolly umbrellas, jester's hat; migration 0021; no new APK), deployed on the test box (stabilimento.local) (owner, 2026-12-03); owner testing. `v0.20.1` (#146 badges) tagged earlier the same day.
 - `v0.20.0` tagged 2026-12-02 (numbering from the right #138, walkways #142, staircase fix #141; migrations 0019, 0020; no new APK), deployed on the test box, first checks fine (owner, 2026-12-02).
   There is only the test box for now; the club (production) box comes next year, for the season (owner, 2026-12-02). Earlier on the test box: `v0.19.3`, `v0.19.2` (new APK), `v0.19.1`, `v0.19.0`, `v0.18.7`, `v0.18.6`, `v0.18.4`, `v0.18.3`. `v0.18.5`: docs-only, tagged by mistake. No backups on the box yet.
