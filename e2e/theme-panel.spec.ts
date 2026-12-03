@@ -89,7 +89,11 @@ test("arturo: green band, white panel, orange main button, green outlined button
     background: ORANGE,
     color: DARK_BROWN,
   });
-  const remove = page.locator("aside button", { hasText: itMessages.booking.remove });
+  await map(page)
+    .locator("ol button", { hasNot: page.locator("span.truncate") })
+    .nth(1)
+    .click();
+  const remove = page.locator("aside button", { hasText: itMessages.booking.remove }).first();
   await expect(remove).toHaveCSS("border-top-color", GREEN);
   await expect(remove).toHaveCSS("color", GREEN);
   await expect(page.getByTestId("quick-book-open")).toHaveCSS("background-color", ORANGE);
