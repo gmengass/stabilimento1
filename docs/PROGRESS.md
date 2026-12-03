@@ -16,7 +16,7 @@
 3. Owner: finish testing v0.20.0 walkways; before the season set up the club box (RUNBOOK, backups). GDPR retention and phone masking; till make and model on hold. Stray tag/release `v.0.20.0` on GitHub: owner to delete.
 ## Open questions
 - Badges: white with a black outline; owner to confirm or pick Arturo colours (ADR 0017). Badge size on the plain 52px tiles is small.
-- Jolly: a day at a time only (no from–to range in the panel, ADR 0037); no e2e for a jolly set from another tablet while a form is open.
+- Jolly: no e2e for a jolly set from another tablet while a form is open.
 - Walkways: a past date's map and counts show today's layout (retired umbrellas hidden on every date).
 - Themes: book button in the header for Light/Dark on a tablet too (no band there)? With a panel open on a 1280px tablet the map scrolls sideways, and tiles reflow when the panel opens (a quick second tap can miss); fixed track widths? Theme the activity list's "Ripristina" buttons? Day colours on the date bar in Light/Dark too? Remove Light/Dark later? Android full brightness in sun themes (APK rebuild)?
 - Till (fiscal receipts): can the app send each sale to the club's registered till (RT) on the local network? Needs the till's make and model (owner).

@@ -26,7 +26,7 @@ it is easy to forget, and then an umbrella stays unsold for weeks.
 
 ## Alternatives considered
 - **A range of days** (from/to) in the panel: more to fill in; the desk picks the spares each
-  morning. Staff can still set future days one by one.
+  morning. Staff can still set future days one by one. Owner confirmed: not needed (2026-12-03).
 - **Keep both** (for good and per day): two kinds of jolly to explain for little gain.
 
 ## Consequences
