@@ -1,7 +1,15 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useOptimistic, useState, useTransition, type FormEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useOptimistic,
+  useRef,
+  useState,
+  useTransition,
+  type FormEvent,
+} from "react";
 import { useActing } from "@/components/acting";
 import { defaultLocale, isLocale } from "@/i18n/config";
 import { formatBookingDate } from "@/i18n/format";
@@ -25,6 +33,7 @@ import {
   setJollyAction,
   uncheckAction,
 } from "./booking-actions";
+import { PanelAction } from "./panel-action";
 import { PriceBox } from "./price-box";
 import { sunDanger, sunDangerFilled, sunPrimary, sunSecondary } from "@/components/button-classes";
 
@@ -208,6 +217,13 @@ export function NewBookingForm(props: NewProps) {
   const [jolly, showJolly] = useOptimistic(spots.some((s) => s.jolly));
   const [jollyFailed, setJollyFailed] = useState(false);
   const [savingJolly, startJolly] = useTransition();
+  const formId = useId();
+  const outcome = useRef<HTMLDivElement>(null);
+
+  // The main button may sit in the header band: bring a warning or an error into view.
+  useEffect(() => {
+    if (failure || stock.days) outcome.current?.scrollIntoView({ block: "nearest" });
+  }, [failure, stock.days]);
 
   function toggleJolly(checked: boolean) {
     setJollyFailed(false);
@@ -297,7 +313,22 @@ export function NewBookingForm(props: NewProps) {
   );
 
   return (
-    <form onSubmit={onSubmit} onChange={stock.clear} className="flex flex-col gap-3">
+    <form id={formId} onSubmit={onSubmit} onChange={stock.clear} className="flex flex-col gap-3">
+      <PanelAction>
+        <button
+          type="submit"
+          form={formId}
+          disabled={pending || jolly}
+          data-testid="booking-submit"
+          className={`min-h-11 rounded bg-blue-700 px-3 py-2 font-semibold text-white disabled:opacity-60 ${sunPrimary}`}
+        >
+          {pending
+            ? t("saving")
+            : stock.days
+              ? t("bookAnyway")
+              : t(season ? "sellPassShort" : "bookShort")}
+        </button>
+      </PanelAction>
       <h2 className="text-lg font-semibold sun:hidden">{t("newTitle", { area: areaName })}</h2>
       <ul className="@container flex flex-col gap-2">
         {spots.map((spot) => (
@@ -467,10 +498,12 @@ export function NewBookingForm(props: NewProps) {
           {t("notes")}
           <textarea name="notes" maxLength={500} rows={2} className={field} />
         </label>
+        {/* Where the header band shows (phones, Arturo, Sera) the button is up there instead. */}
         <button
           type="submit"
           disabled={pending}
-          className={`rounded bg-blue-700 px-3 py-3 font-semibold text-white disabled:opacity-60 ${sunPrimary}`}
+          data-testid="booking-submit"
+          className={`rounded bg-blue-700 px-3 py-3 font-semibold text-white disabled:opacity-60 max-md:hidden sun:hidden ${sunPrimary}`}
         >
           {pending
             ? t("saving")
@@ -478,8 +511,10 @@ export function NewBookingForm(props: NewProps) {
               ? t("bookAnyway")
               : t(season ? "sellPass" : "book", { count: spots.length })}
         </button>
-        {stock.days && <StockWarning days={stock.days} />}
-        <ErrorLine failure={failure} />
+        <div ref={outcome} className="flex flex-col gap-3 empty:hidden">
+          {stock.days && <StockWarning days={stock.days} />}
+          <ErrorLine failure={failure} />
+        </div>
       </fieldset>
     </form>
   );

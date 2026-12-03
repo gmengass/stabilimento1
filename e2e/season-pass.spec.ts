@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { ADMIN_STATE } from "./helpers";
+import { ADMIN_STATE, BOOKING_SUBMIT } from "./helpers";
 
 // Far in the future, so the dates are never "past" and never clash with real seasons.
 const SEASON = { name: "E2E 2090", startDate: "2090-06-01", endDate: "2090-09-15" };
@@ -55,7 +55,7 @@ test("a season pass without a last day runs to the season's end and can be ended
   await expect(panel.locator('input[name="startDate"]')).toHaveValue(FIRST_DAY);
   await expect(panel.locator('input[name="endDate"]')).toHaveValue("");
   await panel.locator('input[name="customerName"]').fill(customer);
-  await panel.locator('form button[type="submit"]').click();
+  await panel.locator(BOOKING_SUBMIT).click();
   await expect(panel).toHaveCount(0);
 
   await page.goto(`/?date=${SEASON.endDate}`);

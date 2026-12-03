@@ -1,5 +1,11 @@
 import type { Page } from "@playwright/test";
 
+/**
+ * The new-booking form's main button. On phones and in the Arturo and Sera themes it sits in the
+ * panel's header band, elsewhere at the bottom of the form; only one of the two is visible.
+ */
+export const BOOKING_SUBMIT = '[data-testid="booking-submit"]:visible';
+
 export const ADMIN_USERNAME = process.env.ADMIN_USERNAME ?? "admin";
 export const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? "admin-pass-123";
 

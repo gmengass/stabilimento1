@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { BOOKING_SUBMIT } from "./helpers";
 
 // Runs in the `phone` project (390×844, touch). A year no other spec books in (they use 2090
 // and 2091), and one day per test so the tests never take each other's umbrellas.
@@ -119,7 +120,7 @@ test("with the sheet open a second umbrella joins the selection and both get boo
   await expect(panel.locator('form select[name^="sunbeds-"]')).toHaveCount(2);
 
   await panel.locator('input[name="customerName"]').fill(customer);
-  await panel.locator('form button[type="submit"]').tap();
+  await panel.locator(BOOKING_SUBMIT).tap();
   await expect(panel).toHaveCount(0);
 
   await page.goto(`/?date=${DAYS.twoSpots}`);
@@ -153,7 +154,7 @@ test("quick book at phone width: suggest and confirm inside the sheet", async ({
 
   const form = panel.locator("form", { has: page.locator('input[name="customerName"]') });
   await expect(form.locator('input[name="customerName"]')).toHaveValue(customer);
-  await form.locator('button[type="submit"]').tap();
+  await panel.locator(BOOKING_SUBMIT).tap();
   await expect(panel).toHaveCount(0);
 
   await page.goto(`/?date=${DAYS.quickBook}`);
@@ -277,7 +278,7 @@ test("moving a booking at phone width: tap the new umbrella with the sheet open"
   const panel = page.locator("aside");
   await spotButton(page, from).tap();
   await panel.locator('input[name="customerName"]').fill(customer);
-  await panel.locator('form button[type="submit"]').tap();
+  await panel.locator(BOOKING_SUBMIT).tap();
   await expect(panel).toHaveCount(0);
 
   await spotButton(page, from).tap();
@@ -301,7 +302,7 @@ test("search at phone width opens the booking as a bottom sheet on its day", asy
   const panel = page.locator("aside");
   await freeSpots(page).first().tap();
   await panel.locator('input[name="customerName"]').fill(customer);
-  await panel.locator('form button[type="submit"]').tap();
+  await panel.locator(BOOKING_SUBMIT).tap();
   await expect(panel).toHaveCount(0);
 
   await page.goto("/");
@@ -316,4 +317,18 @@ test("search at phone width opens the booking as a bottom sheet on its day", asy
   await page.waitForURL(new RegExp(`date=${DAYS.search}`));
   await expectBottomSheet(page, panel);
   await expect(panel).toContainText(customer);
+});
+
+test("the book button sits in the sheet's header and hides while the sheet is collapsed", async ({
+  page,
+}) => {
+  await page.goto(`/?date=${DAYS.twoSpots}`);
+  await spotButton(page, await numberOf(freeSpots(page).nth(0))).tap();
+  const band = page.locator("[data-panel-band]");
+  await expect(band.locator(BOOKING_SUBMIT)).toBeVisible();
+  await expect(page.locator(`aside form ${BOOKING_SUBMIT}`)).toHaveCount(0);
+  await page.locator("[data-sheet-toggle]").tap();
+  await expect(band.locator(BOOKING_SUBMIT)).toHaveCount(0);
+  await page.locator("[data-sheet-toggle]").tap();
+  await expect(band.locator(BOOKING_SUBMIT)).toBeVisible();
 });

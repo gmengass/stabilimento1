@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { ADMIN_STATE } from "./helpers";
+import { ADMIN_STATE, BOOKING_SUBMIT } from "./helpers";
 
 // A year no other spec books in (they use 2090–2093), one day per test.
 const DAYS = { counts: "2094-07-01", search: "2094-07-02" };
@@ -27,7 +27,7 @@ async function bookFirstFree(page: Page, date: string, customer: string) {
   const panel = page.locator("aside");
   await freeSpots(page).first().click();
   await panel.locator('input[name="customerName"]').fill(customer);
-  await panel.locator('form button[type="submit"]').click();
+  await panel.locator(BOOKING_SUBMIT).click();
   await expect(panel).toHaveCount(0);
 }
 

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { ADMIN_STATE } from "./helpers";
+import { ADMIN_STATE, BOOKING_SUBMIT } from "./helpers";
 
 // Check-in is for today only, so this spec books today (other specs use far-off years). The job
 // never flags a booking made after the hold time, and one made before it only at 11:00 Rome, so
@@ -32,7 +32,7 @@ test("staff check a booking in from the map and can take it back", async ({ page
   await spotButton(page, number).click();
   await panel.locator('input[name="customerName"]').fill(customer);
   await panel.getByTestId("booking-check-in").uncheck();
-  await panel.locator('form button[type="submit"]').click();
+  await panel.locator(BOOKING_SUBMIT).click();
   await expect(panel).toHaveCount(0);
 
   // Wait for the map to show the booking: a live update from another worker can otherwise leave
@@ -57,7 +57,7 @@ test("a one-day booking for today is checked in as it is made", async ({ page })
   await spotButton(page, number).click();
   await expect(panel.getByTestId("booking-check-in")).toBeChecked();
   await panel.locator('input[name="customerName"]').fill(customer);
-  await panel.locator('form button[type="submit"]').click();
+  await panel.locator(BOOKING_SUBMIT).click();
   await expect(panel).toHaveCount(0);
 
   await expect(spotButton(page, number).locator('[data-status="checkedIn"]')).toHaveCount(1);
