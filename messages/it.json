@@ -347,8 +347,7 @@
       "deckchairsOver": "{count, plural, one {# sdraio in più} other {# sdraie in più}}"
     },
     "spotAndDeckchairs": "{spot} · {deckchairs}",
-    "jolly": "Jolly: tenuto libero per le emergenze",
-    "jollyHint": "Un jolly non si prenota e non conta tra i liberi. Togli il jolly per prenotarlo.",
+    "jolly": "Jolly",
     "jollyFailed": "Il jolly non è stato salvato. Riprova."
   },
   "areas": {

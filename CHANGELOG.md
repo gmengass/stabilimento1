@@ -3,6 +3,8 @@
 Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
+### Changed
+- Booking panel: the jolly switch shows just "Jolly" with the hat badge, without the explanation.
 
 ## [0.20.3] - 2026-12-03
 Update with `scripts/update.sh v0.20.3` (no migration; no new APK).
