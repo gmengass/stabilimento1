@@ -1,19 +1,20 @@
 # Progress
 > Rewritten (not appended) at every `/wrap-up`. Keep under 40 lines. Git history keeps old versions.
 ## Current state
-- `v0.30.1` tagged and released 2026-12-03 on `main` at `bb90359` after #156 `feat/edit-extras` (sunbeds and deckchairs changed on a booking, migration `0023`; no new APK). Not yet deployed on the test box. No open PRs.
+- `v0.30.1` tagged and released 2026-12-03 on `main` at `bb90359` after #156 `feat/edit-extras` (sunbeds and deckchairs changed on a booking, migration `0023`; no new APK). Not yet deployed on the test box. Open: `feat/tile-corners` (tile badges moved, no migration).
 - On the test box: `v0.30.0` (#150, #151, #153, #154: daily jollies, migration 0022; panel buttons), deployed by the owner 2026-12-03. 0.20.3 was never tagged; its changes are in 0.30.0.
 - Earlier on the test box: `v0.20.2` (jollies #147/#148, migration 0021), `v0.20.1` (#146 badges), `v0.20.0` (numbering from the right #138, walkways #142, staircase #141; migrations 0019, 0020), `v0.19.3`, `v0.19.2` (new APK), `v0.19.1`, `v0.19.0`, `v0.18.7`, `v0.18.6`, `v0.18.4`, `v0.18.3`. `v0.18.5`: docs-only, tagged by mistake. Only the test box for now; the club box comes next year, for the season (owner, 2026-12-02). No backups on the box yet.
 ## Done this session
-- #156 `feat/edit-extras` (merged 2026-12-03, released in `v0.30.1`): "Modifica lettini/sdraie" in the booking panel changes each umbrella's sunbeds and the booking's deckchairs in place, for the whole booking (ADR 0038, plan `docs/plans/edit-extras.md`). `src/lib/booking/extras.ts`, `extras-form.tsx`; audit action `extras` (migration `0023`, rollback refuses while entries exist); refused with `changed` over another tablet's change; stock warning on held days from today on only; undo restores, and a later change or move must be undone first. Review + security: findings fixed. Counts: 1800 unit/integration, 3 new e2e (`e2e/extras.spec.ts`; full e2e not re-run on a clean database).
-- Merged and released earlier today in `v0.30.0`: #153 jolly switch badge, #154 daily jollies (ADR 0037), #150 Remove button, #151 book button in the header.
+- `feat/tile-corners` (PR open): extras were cut to nothing on booked tiles. The booking-type badge now sits above the top-right corner (over the line label row), check-in/no-show on the right edge beside the number, extras and the hold time on the top edge; a time on the hour shows as "11h" (ADR 0035 amendment). `src/components/beach-map.tsx`, `tile-badges.tsx` (`shortTime`). Reviewer: approved; fixes applied. Counts: 1806 unit/integration; full e2e 159 passed on a clean database.
+- Earlier today: #156 `feat/edit-extras` (`v0.30.1`, ADR 0038); #153, #154, #150, #151 (`v0.30.0`).
 ## Next up
-1. Owner: deploy `v0.30.1` on the box (`scripts/update.sh v0.30.1`, migration 0023) and test "Modifica lettini/sdraie"; then Regular-customer history (`feat/customer-history`, Milestone 2). Cabins (`feat/cabins`) need the owner's description (how many, day or season, tied to an umbrella?).
+1. Owner: review and merge `feat/tile-corners`, then release with `v0.30.1`'s deploy. Deploy `v0.30.1` on the box (`scripts/update.sh v0.30.1`, migration 0023) and test "Modifica lettini/sdraie"; then Regular-customer history (`feat/customer-history`, Milestone 2). Cabins (`feat/cabins`) need the owner's description (how many, day or season, tied to an umbrella?).
 2. Owner: test `v0.30.0` on the box: daily jolly switch, book button in the header on the OnePlus and in Arturo/Sera, badges on SM-T220/OnePlus/Surface.
 3. Owner: finish testing v0.20.0 walkways; before the season set up the club box (RUNBOOK, backups). GDPR retention and phone masking; till make and model on hold. Stray tags `v.0.20.0` and `v.0.18.1` on GitHub: owner to delete.
 ## Open questions
 - Badges: white with a black outline; owner to confirm or pick Arturo colours (ADR 0017). Badge size on the plain 52px tiles is small.
 - Jolly: no e2e for a jolly set from another tablet while a form is open.
+- Tile corners: "+2L +2S" with a hold time is cut ("+2…") in Arturo/Sera; a wide corner badge can cover a long line label ("Fila 10") at the narrowest map; no e2e bounding-box check of the badge.
 - Walkways: a past date's map and counts show today's layout (retired umbrellas hidden on every date).
 - Themes: book button in the header for Light/Dark on a tablet too (no band there)? With a panel open on a 1280px tablet the map scrolls sideways, and tiles reflow when the panel opens (a quick second tap can miss); fixed track widths? Theme the activity list's "Ripristina" buttons? Day colours on the date bar in Light/Dark too? Remove Light/Dark later? Android full brightness in sun themes (APK rebuild)?
 - Till (fiscal receipts): can the app send each sale to the club's registered till (RT) on the local network? Needs the till's make and model (owner).
