@@ -2,7 +2,7 @@
 
 - Status: Accepted (owner, 2026-12-03)
 - Date: 2026-12-03
-- Adds to: [ADR 0020](0020-deckchairs.md) (closes its follow-up), [ADR 0021](0021-sunbed-deckchair-stock.md), [ADR 0013](0013-activity-undo.md)
+- Adds to: [ADR 0020](0020-deckchairs.md) (closes its follow-up), [ADR 0021](0021-sunbed-deckchair-stock.md), [ADR 0013](0013-activity-and-undo.md)
 
 ## Context
 Customers ask for one more sunbed or a deckchair after booking. Until now staff had to cancel
