@@ -1,10 +1,12 @@
 /** Outline icons, always decorative: the button or count beside them names itself (sr-only text). */
 function Icon({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  // A size passed in replaces the default: both in one class list, the CSS order picks one.
+  const size = /(^|\s)h-/.test(className) ? "" : "h-6 w-6";
   return (
     <svg
       aria-hidden="true"
       viewBox="0 0 24 24"
-      className={`h-6 w-6 shrink-0 ${className}`}
+      className={`${size} shrink-0 ${className}`}
       fill="none"
       stroke="currentColor"
       strokeWidth="2"
@@ -157,6 +159,44 @@ export function UserIcon() {
     <Icon>
       <circle cx="12" cy="8" r="4" />
       <path d="M4 21c0-4 4-6 8-6s8 2 8 6" />
+    </Icon>
+  );
+}
+
+/** A one-day booking on the map (ADR 0035). */
+export function SunIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+    </Icon>
+  );
+}
+
+/** A season pass on the map (ADR 0035). */
+export function StarIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z" />
+    </Icon>
+  );
+}
+
+/** Checked in today (ADR 0035). */
+export function UserCheckIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <circle cx="9" cy="7" r="4" />
+      <path d="M3 21v-2a4 4 0 0 1 4-4h4M15 19l2 2 4-4" />
+    </Icon>
+  );
+}
+
+/** Did not arrive by the hold time (ADR 0035). */
+export function ClockXIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <path d="M20.9 13A9 9 0 1 0 13 20.9M12 7v5l2 2M16 16l5 5M21 16l-5 5" />
     </Icon>
   );
 }

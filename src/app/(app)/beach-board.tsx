@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode 
 import { BeachMap, type SpotView } from "@/components/beach-map";
 import type { MapLine, MapSpot } from "@/lib/beach/layout";
 import type { WalkwaySpan } from "@/lib/beach/walkway-cells";
+import { tileKind, tileStatus } from "@/lib/beach/tile-badge";
 import type { Occupant } from "@/lib/booking/bookings";
 import type { OpenSeason } from "@/lib/booking/seasons";
 import { tileExtras } from "@/lib/booking/tile-extras";
@@ -251,16 +252,26 @@ export function BeachBoard({
     return released[spot.id] ? "released" : "free";
   }
 
-  function badgeOf(spot: MapSpot) {
-    const occupant = occupancy[spot.id];
-    if (!occupant) return undefined;
-    if (noShows[spot.id]) return { text: "!", label: tm("badgeNoShow") };
-    if (occupant.checkedIn) return { text: "✓", label: tb("checkedIn") };
-    if (occupant.holdUntil && occupant.kind !== "season" && date >= today) {
-      const label = tm("badgeHold", { time: occupant.holdUntil });
-      return { text: occupant.holdUntil, label };
-    }
-    return undefined;
+  const tiles = { occupancy, released, noShows };
+
+  /** Words for screen readers; a free tile's view label already names who left it. */
+  function kindOf(spot: MapSpot) {
+    const kind = tileKind(spot.id, tiles, date);
+    if (!kind) return undefined;
+    const { badge, occupied } = kind;
+    if (occupied && badge.type === "day") return { badge, label: tm("badgeDay") };
+    if (occupied && badge.type === "multiDay")
+      return { badge, label: tm("badgeDaysLeft", { count: badge.daysLeft }) };
+    return { badge, label: "" };
+  }
+
+  function statusOf(spot: MapSpot) {
+    const shown = tileStatus(spot.id, tiles, date, today);
+    if (!shown) return undefined;
+    const { status, occupied } = shown;
+    if (status.type === "hold") return { status, label: tm("badgeHold", { time: status.time }) };
+    if (status.type === "checkedIn") return { status, label: tb("checkedIn") };
+    return { status, label: occupied ? tm("badgeNoShow") : "" };
   }
 
   function extrasOf(spot: MapSpot) {
@@ -499,7 +510,8 @@ export function BeachBoard({
             captionOf={(spot) =>
               (occupancy[spot.id] ?? noShows[spot.id] ?? released[spot.id])?.customerName
             }
-            badgeOf={badgeOf}
+            kindOf={kindOf}
+            statusOf={statusOf}
             extrasOf={extrasOf}
             onSpotClick={onSpotClick}
           />

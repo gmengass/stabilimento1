@@ -1,0 +1,37 @@
+# 0035. Booking-type badges on the map tiles, free counts only
+
+- Status: Accepted (owner, 2026-12-03)
+- Date: 2026-12-03
+- Amends: [ADR 0031](0031-arturo-sera-themes.md) (status marks) and the day counts of
+  [ADR 0016](0016-day-counts-and-search.md)
+
+## Context
+One-day and multi-day bookings looked the same on the map (P / B), so the desk could not see
+who leaves today. The day counts showed "free / total" and the line under them used words
+("Prenotati: 23"), which is slow to read in the sun.
+
+## Decision
+- Every occupied tile, in every theme, shows its **booking type** in the top-right corner, as a
+  white badge with a near-black outline and icon, so it reads on any tile colour:
+  - sun: one-day booking;
+  - calendar with the **days left** counting the day shown (1 = last day): multi-day booking;
+  - star: season pass. A day the holder gave back shows the star faded; a no-show nobody
+    rebooked shows its booking's badge faded.
+- The day's **status** sits left of the badge, in the tile's text colour: a person with a tick
+  (checked in), a clock with a cross (no-show), or the booking's own hold time.
+- Extras (ADR 0023) stay in the top-left corner. The number and name move down to make room.
+- These replace the sun themes' letters P/B, S, ?, ✓ (ADR 0031). Tile colours do not change.
+- The day counts show **free only** (an icon and a number). Screen readers and the tooltip keep
+  "free / total"; stock over its limit keeps its amber warning.
+- The line under the counts uses the same badges and icons with a number, counted as the tiles
+  draw them (a rebooked tile with a no-show counts as a no-show, not a check-in). Tapping it opens a
+  key that names each one (tablets have no hover, so a tooltip is not enough).
+
+## Alternatives considered
+- **Letters (G, S, a number)**: shorter to build, but the owner preferred icons.
+- **A colour per booking type**: clashes with the tile colours (a rust badge on a red tile).
+- **Dots that empty each day**: do not fit past four days.
+
+## Consequences
+- No data change: the badge comes from the booking's kind and end date.
+- New staff learn the icons from the key under the counts.

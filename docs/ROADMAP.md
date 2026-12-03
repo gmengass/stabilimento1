@@ -92,6 +92,8 @@ Each item ships something staff can use on the box.
 - [x] Umbrella numbering from the right, set per beach space (owner, 2026-12-01, ADR 0033)
 - [x] Walkways: a path one umbrella wide in chosen lines, numbers skip it; add, change, remove
   (owner, 2026-12-01, ADR 0034, PR #142)
+- [ ] Map badges: booking type on each tile (sun, days left, star), free counts only, a key
+  under the counts (owner, 2026-12-03, ADR 0035)
 - [ ] Reports for the admin
 - [ ] Remote access via Tailscale: box setup, `.env` addresses, RUNBOOK steps (ADR 0003, ADR 0011)
 

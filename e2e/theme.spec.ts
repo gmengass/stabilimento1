@@ -191,7 +191,7 @@ test("a sun tile has a visible blue keyboard focus ring", async ({ page, context
 });
 
 // A far-off date of its own, so no other spec books on it.
-test("a booked tile shows its badge or its mark, never both, and no mark in light", async ({
+test("a booked tile shows its booking-type badge in sun and light themes", async ({
   page,
   context,
   baseURL,
@@ -206,12 +206,35 @@ test("a booked tile shows its badge or its mark, never both, and no mark in ligh
   await panel.locator('form button[type="submit"]').click();
   await expect(panel).toHaveCount(0);
 
-  const corner = tile.locator('[data-testid="tile-badge"], [data-testid="tile-mark"]');
-  await expect(corner).toHaveCount(1);
-  await expect(corner).toBeVisible();
-  await expect(corner).toHaveAttribute("aria-hidden", "true");
+  const badge = tile.getByTestId("tile-kind");
+  await expect(badge).toHaveAttribute("data-kind", "day");
+  await expect(badge).toBeVisible();
+  await expect(badge).toHaveAttribute("aria-hidden", "true");
 
   await useTheme(context, baseURL, "light");
   await page.reload();
-  await expect(tile.getByTestId("tile-mark")).toBeHidden();
+  await expect(tile.getByTestId("tile-kind")).toBeVisible();
+});
+
+// A far-off date of its own, so no other spec books on it.
+test("a multi-day booking counts down its days left, and the key names each badge", async ({
+  page,
+}) => {
+  const tile = page.getByTestId("beach-map").locator("ol button").first();
+  const panel = page.locator("aside");
+  await page.goto("/?date=2093-07-20");
+  await tile.click();
+  await panel.locator('input[name="customerName"]').fill(`Days ${Date.now()}`);
+  await panel.locator('input[name="endDate"]').fill("2093-07-22");
+  await panel.locator('form button[type="submit"]').click();
+  await expect(panel).toHaveCount(0);
+  await expect(tile.getByTestId("days-left")).toHaveText("3");
+
+  await page.goto("/?date=2093-07-22");
+  await expect(tile.getByTestId("days-left")).toHaveText("1");
+
+  const legend = page.getByTestId("day-legend");
+  await expect(legend.getByTestId("legend-multiDay")).toBeVisible();
+  await legend.locator("summary").click();
+  await expect(legend.locator("li")).toHaveCount(6);
 });
