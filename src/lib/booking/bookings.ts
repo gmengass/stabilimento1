@@ -178,8 +178,11 @@ export async function checkStock(
   to: string,
   uses: { sunbeds: boolean; deckchairs: boolean },
   allowed = false,
+  /** Only these days count: the ones the booking takes from stock (default: every day). */
+  onlyDays?: string[],
 ): Promise<number> {
-  const days = await overStock(tx, await areaOfBooking(tx, bookingId), from, to, uses);
+  const all = await overStock(tx, await areaOfBooking(tx, bookingId), from, to, uses);
+  const days = onlyDays ? all.filter((day) => onlyDays.includes(day.date)) : all;
   if (days.length > 0 && !allowed) throw new OverStock(days);
   return days.length;
 }

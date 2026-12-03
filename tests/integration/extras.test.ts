@@ -706,6 +706,33 @@ describe("editExtras: stock (AC 4, ADR 0021)", () => {
     ).toEqual({ ok: true });
   });
 
+  it("does not list a released day on which the space is already over the stock", async () => {
+    await stock(3);
+    const pass = await sellPass();
+    await releaseDays(
+      db,
+      ANNA.id,
+      { bookingId: pass, startDate: TOMORROW, endDate: TOMORROW },
+      TODAY,
+    );
+    await book({
+      startDate: TOMORROW,
+      endDate: TOMORROW,
+      spots: [
+        { spotId: spot[101], sunbeds: 3 },
+        { spotId: spot[102], sunbeds: 1 },
+      ],
+      allowOverStock: true,
+    });
+    expect(
+      await edit(pass, {
+        sunbeds: [[201, 3]],
+        deckchairs: 0,
+        from: { sunbeds: [[201, 2]], deckchairs: 0 },
+      }),
+    ).toEqual({ ok: true });
+  });
+
   it("warns about a pass on its booked days from today on", async () => {
     await stock(3);
     const pass = await sellPass();

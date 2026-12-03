@@ -103,6 +103,20 @@ function flagsFor(rows: UmbrellaRow[], wanted: SpotSunbeds): SpotFlag[] {
     }));
 }
 
+/** Days from `from` on that the booking holds: given-back and no-show days take no stock. */
+async function bookedDays(tx: Kysely<DB>, bookingId: number, from: string): Promise<string[]> {
+  const rows = await tx
+    .selectFrom("spot_day")
+    .innerJoin("booking_spot", "booking_spot.id", "spot_day.booking_spot_id")
+    .select("spot_day.date")
+    .distinct()
+    .where("booking_spot.booking_id", "=", bookingId)
+    .where("spot_day.state", "=", "booked")
+    .where("spot_day.date", ">=", from)
+    .execute();
+  return rows.map((row) => row.date);
+}
+
 const total = (spots: { sunbeds: number }[]) => spots.reduce((sum, s) => sum + s.sunbeds, 0);
 
 async function editIn(tx: Kysely<DB>, userId: string, edit: EditExtras, today: string) {
@@ -155,7 +169,15 @@ async function editIn(tx: Kysely<DB>, userId: string, edit: EditExtras, today: s
   const from = booking.startDate > today ? booking.startDate : today;
   const overStockDays =
     uses.sunbeds || uses.deckchairs
-      ? await checkStock(tx, edit.bookingId, from, booking.endDate, uses, edit.allowOverStock)
+      ? await checkStock(
+          tx,
+          edit.bookingId,
+          from,
+          booking.endDate,
+          uses,
+          edit.allowOverStock,
+          await bookedDays(tx, edit.bookingId, from),
+        )
       : 0;
 
   const state = { status: "active" as const, endDate: booking.endDate };
