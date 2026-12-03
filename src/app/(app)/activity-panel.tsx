@@ -137,8 +137,14 @@ export async function ActivityPanel({ entries, viewer }: Props) {
           return umbrellas.length > 0 ? `${text} (${umbrellas.join("; ")})` : text;
         }
         if (detail.what === "setJolly") {
-          const key = detail.to === "on" ? "beachJollyOn" : "beachJollyOff";
-          return t(key, { user, area: String(detail.area), numbers: String(detail.numbers) });
+          const on = detail.to === "on";
+          const values = { user, area: String(detail.area), numbers: String(detail.numbers) };
+          // Entries from before daily jollies (ADR 0037) have no day.
+          if (detail.day === undefined) return t(on ? "beachJollyOn" : "beachJollyOff", values);
+          return t(on ? "beachJollyDayOn" : "beachJollyDayOff", {
+            ...values,
+            day: day(detail.day),
+          });
         }
         if (detail.what === "setNumbering") {
           const key = detail.to === "right" ? "beachNumberingRight" : "beachNumberingLeft";

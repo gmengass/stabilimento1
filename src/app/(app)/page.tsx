@@ -20,6 +20,7 @@ import {
 import { currentActing, viewerFor } from "@/lib/auth/acting";
 import { requireUser } from "@/lib/auth/session";
 import { AREA_COOKIE, pickArea } from "@/lib/beach/area-cookie";
+import { loadJollies } from "@/lib/beach/jolly";
 import { listAreas, loadBeach } from "@/lib/beach/layout";
 import { legendCounts } from "@/lib/beach/tile-badge";
 import { listActivity } from "@/lib/booking/audit";
@@ -88,13 +89,16 @@ export default async function Home(props: PageProps<"/">) {
     full: formatWeekdayDate(date, dayLocale),
     short: formatShortWeekdayDate(date, dayLocale),
   };
-  const [counts, stock] = await Promise.all([
+  const [counts, stock, jolly] = await Promise.all([
     loadDayCounts(getDb(), beach.areaId, date),
     loadStockDay(getDb(), beach.areaId, date),
+    loadJollies(getDb(), beach.areaId, date),
   ]);
-  const jolly = new Set(
-    beach.lines.flatMap((l) => l.spots.filter((s) => s.jolly).map((s) => s.id)),
-  );
+  // A jolly is for one day (ADR 0037): the map's spots carry the day shown.
+  const lines = beach.lines.map((line) => ({
+    ...line,
+    spots: line.spots.map((spot) => ({ ...spot, jolly: jolly.has(spot.id) })),
+  }));
   const legend = legendCounts({ occupancy, released, noShows, jolly }, date, today);
 
   return (
@@ -107,7 +111,7 @@ export default async function Home(props: PageProps<"/">) {
         areaId={beach.areaId}
         areaName={beach.areaName}
         date={date}
-        lines={beach.lines}
+        lines={lines}
         numberedFromRight={beach.numberedFromRight}
         walkways={beach.walkways}
         occupancy={occupancy}

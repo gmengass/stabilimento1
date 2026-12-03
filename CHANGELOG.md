@@ -4,6 +4,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: [SemVer](ht
 
 ## [Unreleased]
 ### Changed
+- Map: a jolly is now for one day only, the day shown. Set it each day you need it; the next day the
+  umbrella is free to book. Umbrellas already marked jolly become today's jollies (ADR 0037,
+  migration `0022`, with a rollback).
 - Booking panel: the jolly switch shows just "Jolly" with the hat badge, without the explanation.
 
 ## [0.20.3] - 2026-12-03

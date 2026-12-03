@@ -145,7 +145,7 @@ export async function setPaidAction(input: unknown): Promise<PaidResult | Refuse
   return result;
 }
 
-/** Any staff member marks umbrellas as jolly or clears it (ADR 0036), from the map. */
+/** Any staff member marks umbrellas as jolly for a day or clears it (ADR 0037), from the map. */
 export async function setJollyAction(input: unknown): Promise<JollyResult | Refused> {
   const actor = await actorFor();
   if (!actor.ok) return actor;
