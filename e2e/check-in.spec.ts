@@ -41,16 +41,12 @@ test("staff check a booking in from the map and can take it back", async ({ page
   await spotButton(page, number).click();
   await panel.getByTestId("check-in").click();
   await expect(panel.getByTestId("uncheck")).toBeVisible();
-  await expect(spotButton(page, number).locator("span[aria-hidden]", { hasText: "✓" })).toHaveCount(
-    1,
-  );
+  await expect(spotButton(page, number).locator('[data-status="checkedIn"]')).toHaveCount(1);
   await expect(page.getByTestId("activity").locator("li").first()).toContainText(customer);
 
   await panel.getByTestId("uncheck").click();
   await expect(panel.getByTestId("check-in")).toBeVisible();
-  await expect(spotButton(page, number).locator("span[aria-hidden]", { hasText: "✓" })).toHaveCount(
-    0,
-  );
+  await expect(spotButton(page, number).locator('[data-status="checkedIn"]')).toHaveCount(0);
 });
 
 test("a one-day booking for today is checked in as it is made", async ({ page }) => {
@@ -64,9 +60,7 @@ test("a one-day booking for today is checked in as it is made", async ({ page })
   await panel.locator('form button[type="submit"]').click();
   await expect(panel).toHaveCount(0);
 
-  await expect(spotButton(page, number).locator("span[aria-hidden]", { hasText: "✓" })).toHaveCount(
-    1,
-  );
+  await expect(spotButton(page, number).locator('[data-status="checkedIn"]')).toHaveCount(1);
   await spotButton(page, number).click();
   await expect(panel.getByTestId("uncheck")).toBeVisible();
 });

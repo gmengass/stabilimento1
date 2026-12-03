@@ -3,6 +3,13 @@
 Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
+### Changed
+- Map: every booked umbrella shows its booking type in the top-right corner: a sun for one day, a
+  calendar with the days left for several days (1 = the last day), a star for a season pass. A
+  person with a tick means arrived, a clock with a cross means a no-show. These replace the
+  letters P, S, ?, ✓ of the Arturo and Sera themes, and show in Light and Dark too (ADR 0035).
+- Map: the day counts show only how many umbrellas and sunbeds are free. The line under them uses
+  the same badges with a number; tap it for a key that names each one (ADR 0035).
 
 ## [0.20.0] - 2026-12-02
 Update with `scripts/update.sh v0.20.0` (migrations `0019` and `0020`, each with a rollback;
