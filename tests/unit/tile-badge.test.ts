@@ -151,7 +151,7 @@ describe("tileStatus", () => {
 });
 
 describe("legendCounts", () => {
-  it("counts umbrellas as the tiles draw them", () => {
+  it("counts umbrellas as the tiles draw them, and no check-ins", () => {
     const day = tiles({
       occupancy: {
         1: booking("day", { checkedIn: true }),
@@ -168,7 +168,6 @@ describe("legendCounts", () => {
       multiDay: 1,
       season: 1,
       released: 2,
-      checkedIn: 2,
       noShow: 2,
       jolly: 0,
     });

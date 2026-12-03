@@ -4,6 +4,8 @@
 - Date: 2026-12-03
 - Amends: [ADR 0031](0031-arturo-sera-themes.md) (status marks) and the day counts of
   [ADR 0016](0016-day-counts-and-search.md)
+- Amended 2026-12-03 (owner): the line under the counts no longer counts check-ins; the key still
+  names the arrived icon.
 
 ## Context
 One-day and multi-day bookings looked the same on the map (P / B), so the desk could not see

@@ -107,6 +107,14 @@ describe("BeachMap booking-type badges", () => {
     expect(tile.querySelector(".sr-only")?.textContent).toContain("status checkedIn");
   });
 
+  it("draws a free jolly's hat large in the name's place, not in the corner", () => {
+    const [tile] = renderMap([{ view: "jolly", kind: { type: "jolly" } }]);
+    const marks = tile.querySelectorAll("[data-testid=tile-kind]");
+    expect(marks).toHaveLength(1);
+    expect(marks[0].getAttribute("data-kind")).toBe("jolly");
+    expect(marks[0].closest(".absolute")).toBeNull();
+  });
+
   it("draws nothing for a free tile", () => {
     const [tile] = renderMap([{ view: "free" }]);
     expect(tile.querySelector("[data-testid=tile-kind]")).toBeNull();

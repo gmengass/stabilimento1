@@ -134,7 +134,6 @@
     "spotCheckedIn": "Ombrellone {number}, {name}, arrivato",
     "spotNoShow": "Ombrellone {number}, libero: {name} non si è presentato",
     "spotJolly": "Ombrellone {number}, jolly: tenuto libero per le emergenze",
-    "legendCheckedIn": "Arrivati: {count}",
     "legendNoShow": "Non presentati: {count}",
     "legendDay": "Giornalieri: {count}",
     "legendMultiDay": "Più giorni: {count}",

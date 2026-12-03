@@ -88,13 +88,12 @@ export function tileStatus(
   return undefined;
 }
 
-/** Umbrellas per badge and status for the line under the day counts, as the tiles draw them. */
+/** Umbrellas per badge, and no-shows, for the line under the day counts, as the tiles draw them. */
 export interface LegendCounts {
   day: number;
   multiDay: number;
   season: number;
   released: number;
-  checkedIn: number;
   noShow: number;
   jolly: number;
 }
@@ -105,7 +104,6 @@ export function legendCounts(tiles: DayTiles, date: string, today: string): Lege
     multiDay: 0,
     season: 0,
     released: 0,
-    checkedIn: 0,
     noShow: 0,
     jolly: 0,
   };
@@ -117,8 +115,7 @@ export function legendCounts(tiles: DayTiles, date: string, today: string): Lege
     const kind = tileKind(id, tiles, date);
     if (kind?.occupied || kind?.badge.type === "jolly") counts[kind.badge.type] += 1;
     else if (tiles.released[id]) counts.released += 1;
-    const status = tileStatus(id, tiles, date, today)?.status.type;
-    if (status === "checkedIn" || status === "noShow") counts[status] += 1;
+    if (tileStatus(id, tiles, date, today)?.status.type === "noShow") counts.noShow += 1;
   }
   return counts;
 }

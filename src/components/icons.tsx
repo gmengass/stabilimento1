@@ -201,12 +201,28 @@ export function ClockXIcon({ className }: { className?: string }) {
   );
 }
 
-/** A playing card with a J: a jolly, the spare umbrella kept free (ADR 0036). */
+/**
+ * A jester's hat: three floppy points with bells over a zigzag band, solid so it reads at badge
+ * size. The white outline separates the points on the badge's white (ADR 0036).
+ */
 export function JokerIcon({ className }: { className?: string }) {
   return (
     <Icon className={className}>
-      <rect x="5" y="3" width="14" height="18" rx="2" />
-      <path d="M14 8v5.5a2.5 2.5 0 0 1-5 0" />
+      <g
+        transform="translate(12 12) scale(0.9) translate(-12 -12)"
+        fill="currentColor"
+        stroke="#fff"
+        strokeWidth="0.9"
+        paintOrder="stroke"
+      >
+        <path d="M11 15C10.6 6.6 3.6 4.8 1.2 12.6C3 10.6 5.6 10.6 6.6 15Z" />
+        <path d="M13 15C13.6 6.8 20.4 5 22.8 12.6C21 10.6 18.4 10.8 17.4 15Z" />
+        <path d="M10.2 15C9.6 5.4 13.6 0.8 20.4 2.4C15.6 3.8 13.2 7.8 14 15Z" />
+        <circle cx="1.6" cy="14.6" r="2" />
+        <circle cx="22.4" cy="14.6" r="2" />
+        <circle cx="20.6" cy="2.8" r="2" />
+        <path d="M5.6 15.4L7.7 13.9L9.8 15.4L12 13.9L14.2 15.4L16.3 13.9L18.4 15.4V20.2Q12 21.8 5.6 20.2Z" />
+      </g>
     </Icon>
   );
 }
