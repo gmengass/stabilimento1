@@ -3,6 +3,12 @@
 Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
+Needs migration `0023` (with a rollback; no new APK).
+### Added
+- Booking panel: "Modifica lettini/sdraie" changes the sunbeds of each umbrella and the deckchairs
+  of a booking that has a day from today on, for the whole booking (season passes too). Same limits
+  as when booking; a stock warning lists the days over, "Salva comunque" saves anyway. The activity
+  list shows the change (e.g. "lettini 2→3, sdraie 0→1") and it can be undone (ADR 0038, #156).
 
 ## [0.30.0] - 2026-12-03
 Update with `scripts/update.sh v0.30.0` (migration `0022`, with a rollback; `update.sh` takes a
