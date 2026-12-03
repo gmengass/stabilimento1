@@ -11,7 +11,15 @@ vi.mock("next-intl/server", () => ({
       `${key} ${Object.values(values).join(" ")}`.trim(),
 }));
 
-const NONE: LegendCounts = { day: 0, multiDay: 0, season: 0, released: 0, checkedIn: 0, noShow: 0 };
+const NONE: LegendCounts = {
+  day: 0,
+  multiDay: 0,
+  season: 0,
+  released: 0,
+  checkedIn: 0,
+  noShow: 0,
+  jolly: 0,
+};
 
 async function show(counts: Partial<LegendCounts>) {
   return render(await DayLegend({ counts: { ...NONE, ...counts } }));
@@ -51,6 +59,7 @@ describe("DayLegend", () => {
       "legendReleasedName",
       "legendCheckedInName",
       "legendNoShowName",
+      "legendJollyName",
     ]);
   });
 

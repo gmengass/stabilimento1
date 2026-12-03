@@ -18,7 +18,7 @@ export default defineConfig({
       name: "chromium",
       use: { ...devices["Desktop Chrome"] },
       dependencies: ["setup"],
-      testIgnore: /(phone|stock|area-menu|numbering|walkways)\.spec\.ts/,
+      testIgnore: /(phone|stock|area-menu|numbering|walkways|jolly)\.spec\.ts/,
     },
     {
       name: "phone",
@@ -58,6 +58,13 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"] },
       dependencies: ["numbering"],
       testMatch: /walkways\.spec\.ts/,
+    },
+    {
+      // Last: a jolly is not free on any day, so it would change the others' counts (ADR 0036).
+      name: "jolly",
+      use: { ...devices["Desktop Chrome"] },
+      dependencies: ["walkways"],
+      testMatch: /jolly\.spec\.ts/,
     },
   ],
   webServer: {

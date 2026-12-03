@@ -136,6 +136,10 @@ export async function ActivityPanel({ entries, viewer }: Props) {
           ].filter(Boolean);
           return umbrellas.length > 0 ? `${text} (${umbrellas.join("; ")})` : text;
         }
+        if (detail.what === "setJolly") {
+          const key = detail.to === "on" ? "beachJollyOn" : "beachJollyOff";
+          return t(key, { user, area: String(detail.area), numbers: String(detail.numbers) });
+        }
         if (detail.what === "setNumbering") {
           const key = detail.to === "right" ? "beachNumberingRight" : "beachNumberingLeft";
           return t(key, { user, area: String(detail.area) });

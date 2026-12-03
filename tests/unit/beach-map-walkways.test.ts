@@ -16,6 +16,7 @@ const spot = (line: number, position: number) => ({
   kind: "umbrella" as const,
   includedSunbeds: 2,
   maxSunbeds: 4,
+  jolly: false,
 });
 
 /** Line 1 has positions 1–4; lines 2 and 3 skip position 3 for the walkway. */

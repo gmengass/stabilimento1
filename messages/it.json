@@ -133,6 +133,7 @@
     "legendReleased": "Liberati dagli abbonati: {count}",
     "spotCheckedIn": "Ombrellone {number}, {name}, arrivato",
     "spotNoShow": "Ombrellone {number}, libero: {name} non si è presentato",
+    "spotJolly": "Ombrellone {number}, jolly: tenuto libero per le emergenze",
     "legendCheckedIn": "Arrivati: {count}",
     "legendNoShow": "Non presentati: {count}",
     "legendDay": "Giornalieri: {count}",
@@ -144,6 +145,8 @@
     "legendReleasedName": "Giorno liberato da un abbonato",
     "legendCheckedInName": "Arrivato",
     "legendNoShowName": "Non presentato: il badge della sua prenotazione resta, sbiadito",
+    "legendJolly": "Jolly: {count}",
+    "legendJollyName": "Jolly: ombrellone di riserva, tenuto libero per le emergenze",
     "badgeDay": "giornaliero",
     "badgeDaysLeft": "{count, plural, one {ultimo giorno} other {ancora # giorni}}",
     "badgeHold": "fino alle {time}",
@@ -290,7 +293,8 @@
       "invalidHold": "Scrivi un orario come 13:30.",
       "stock": "Lettini o sdraie in magazzino non sufficienti.",
       "rateLimited": "Troppe azioni in poco tempo. Attendi un minuto e riprova.",
-      "cancelled": "Questa prenotazione è stata annullata."
+      "cancelled": "Questa prenotazione è stata annullata.",
+      "jolly": "Uno di questi ombrelloni è un jolly: togli prima il jolly."
     },
     "seasonPass": "Abbonamento stagionale",
     "firstDay": "Primo giorno",
@@ -341,7 +345,10 @@
       "sunbedsOver": "{count, plural, one {# lettino in più} other {# lettini in più}}",
       "deckchairsOver": "{count, plural, one {# sdraio in più} other {# sdraie in più}}"
     },
-    "spotAndDeckchairs": "{spot} · {deckchairs}"
+    "spotAndDeckchairs": "{spot} · {deckchairs}",
+    "jolly": "Jolly: tenuto libero per le emergenze",
+    "jollyHint": "Un jolly non si prenota e non conta tra i liberi. Togli il jolly per prenotarlo.",
+    "jollyFailed": "Il jolly non è stato salvato. Riprova."
   },
   "areas": {
     "tabsLabel": "Spazi spiaggia",
@@ -485,7 +492,9 @@
     "beachWalkwayMove": "{user} ha modificato un passaggio in {area}: ora posizione {position}, file {fromLine}–{toLine}",
     "beachWalkwayRemove": "{user} ha tolto il passaggio in {area} in posizione {position}, file {fromLine}–{toLine}",
     "beachWalkwayRemoved": "tolti {numbers}",
-    "beachWalkwayRestored": "rimessi {numbers}"
+    "beachWalkwayRestored": "rimessi {numbers}",
+    "beachJollyOn": "{user} ha messo come jolly {numbers} in {area}",
+    "beachJollyOff": "{user} ha tolto il jolly da {numbers} in {area}"
   },
   "search": {
     "label": "Cerca una prenotazione per nome o telefono",

@@ -13,6 +13,7 @@ export type { SpotView };
 
 const viewClass: Record<SpotView, string> = {
   free: "border-green-600 bg-green-50 text-green-900",
+  jolly: "border-dashed border-gray-500 bg-gray-100 text-gray-700",
   released: "border-dashed border-violet-700 bg-green-50 text-green-900",
   noShow: "border-dashed border-amber-600 bg-amber-50 text-amber-950",
   selected: "border-blue-700 bg-blue-600 text-white",
@@ -29,6 +30,7 @@ const viewClass: Record<SpotView, string> = {
 const outline = "sun:border-[#111] sun:dark:border-[#e8eef2]";
 const sunClass: Record<SpotView, string> = {
   free: `${outline} sun:bg-white sun:text-[#111] sun:dark:bg-[#e8eef2]`,
+  jolly: `${outline} sun:border-dashed sun:bg-[#d4d4d4] sun:text-[#111]`,
   released:
     "sun:border-[#5b21b6] sun:bg-white sun:text-[#111] sun:dark:border-[#a78bfa] sun:dark:bg-[#e8eef2]",
   noShow: `${outline} sun:bg-[#ffc300] sun:text-[#111]`,
@@ -49,6 +51,7 @@ const sunFocus =
 /** Screen-reader text per view. A selected spot is a free one being picked. */
 const labelKey = {
   free: "spotFree",
+  jolly: "spotJolly",
   released: "spotReleased",
   noShow: "spotNoShow",
   selected: "spotFree",

@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useState, useTransition, type FormEvent } from "react";
+import { useOptimistic, useState, useTransition, type FormEvent } from "react";
 import { useActing } from "@/components/acting";
 import { defaultLocale, isLocale } from "@/i18n/config";
 import { formatBookingDate } from "@/i18n/format";
@@ -22,6 +22,7 @@ import {
   restoreDaysAction,
   restoreNoShowAction,
   setHoldAction,
+  setJollyAction,
   uncheckAction,
 } from "./booking-actions";
 import { PriceBox } from "./price-box";
@@ -53,6 +54,7 @@ export type ErrorKey =
   | "invalidHold"
   | "stock"
   | "cancelled"
+  | "jolly"
   | "generic";
 export interface Failure {
   key: ErrorKey;
@@ -202,6 +204,24 @@ export function NewBookingForm(props: NewProps) {
   const [deckchairs, setDeckchairs] = useState(draft?.deckchairs ?? 0);
   const formatDate = useDate();
   const stock = useStockWarning();
+  // The switch shows the change at once; the map's refresh then confirms it (ADR 0036).
+  const [jolly, showJolly] = useOptimistic(spots.some((s) => s.jolly));
+  const [jollyFailed, setJollyFailed] = useState(false);
+  const [savingJolly, startJolly] = useTransition();
+
+  function toggleJolly(checked: boolean) {
+    setJollyFailed(false);
+    startJolly(async () => {
+      showJolly(checked);
+      try {
+        const spotIds = spots.map((s) => s.id);
+        const result = await run(() => setJollyAction({ spotIds, jolly: checked }));
+        if (result && !result.ok) setJollyFailed(true);
+      } catch {
+        setJollyFailed(true);
+      }
+    });
+  }
 
   function togglePass(checked: boolean) {
     setAsPass(checked);
@@ -264,7 +284,8 @@ export function NewBookingForm(props: NewProps) {
         value={Math.min(deckchairs, maxDeckchairs)}
         onChange={(e) => setDeckchairs(Number(e.target.value))}
         data-testid="booking-deckchairs"
-        className={field}
+        disabled={jolly}
+        className={`${field} disabled:opacity-50`}
       >
         {Array.from({ length: maxDeckchairs + 1 }, (_, n) => (
           <option key={n} value={n}>
@@ -291,7 +312,8 @@ export function NewBookingForm(props: NewProps) {
               <select
                 name={`sunbeds-${spot.id}`}
                 defaultValue={initial?.sunbeds[spot.id] ?? spot.includedSunbeds}
-                className={field}
+                disabled={jolly}
+                className={`${field} disabled:opacity-50`}
               >
                 {Array.from({ length: spot.maxSunbeds + 1 }, (_, n) => (
                   <option key={n} value={n}>
@@ -312,126 +334,151 @@ export function NewBookingForm(props: NewProps) {
           </li>
         ))}
       </ul>
-      {!single && deckchairsField}
-      <label className="flex flex-col gap-1 text-sm">
-        {t("customerName")}
+      <label className="flex min-h-11 items-center gap-2 text-sm font-semibold">
         <input
-          name="customerName"
-          required
-          maxLength={100}
-          defaultValue={draft?.customerName}
-          className={field}
+          type="checkbox"
+          checked={jolly}
+          disabled={pending || savingJolly}
+          onChange={(e) => toggleJolly(e.target.checked)}
+          data-testid="jolly-switch"
+          className="size-5"
         />
+        {t("jolly")}
       </label>
-      <label className="flex flex-col gap-1 text-sm">
-        {t("customerPhone")}
-        <input
-          name="customerPhone"
-          type="tel"
-          inputMode="tel"
-          maxLength={30}
-          defaultValue={draft?.customerPhone}
-          className={field}
-        />
-      </label>
-      {/* Keys: without them React reuses the "to" input, and its date would end the pass. */}
-      {season ? (
-        <div key="pass" className="flex flex-col gap-1">
-          <label className="flex flex-col gap-1 text-sm">
-            {t("firstDay")}
-            <input
-              name="startDate"
-              type="date"
-              required
-              min={firstPassDay(season, today)}
-              max={season.endDate}
-              value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
-              className={field}
-            />
-          </label>
-          <label className="flex flex-col gap-1 text-sm">
-            {t("lastDayOptional")}
-            <input
-              name="endDate"
-              type="date"
-              min={startDate}
-              max={season.endDate}
-              className={field}
-            />
-            <span className="text-gray-600 dark:text-gray-400">
-              {t("lastDayHint", { date: formatDate(season.endDate) })}
-            </span>
-          </label>
-        </div>
-      ) : (
-        <div key="days" className="flex gap-2">
-          <label className="flex flex-1 flex-col gap-1 text-sm">
-            {t("from")}
-            <input
-              name="startDate"
-              type="date"
-              required
-              min={today}
-              value={startDate}
-              onChange={(e) => changeStart(e.target.value)}
-              className={field}
-            />
-          </label>
-          <label className="flex flex-1 flex-col gap-1 text-sm">
-            {t("to")}
-            <input
-              name="endDate"
-              type="date"
-              required
-              min={startDate}
-              value={endDate}
-              onChange={(e) => setEndDate(e.target.value)}
-              className={field}
-            />
-          </label>
-        </div>
+      {jolly && <p className="-mt-2 text-sm text-gray-700 dark:text-gray-300">{t("jollyHint")}</p>}
+      {jollyFailed && (
+        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
+          {t("jollyFailed")}
+        </p>
       )}
-      {openSeason && (
-        <label className="flex min-h-11 items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={asPass}
-            onChange={(e) => togglePass(e.target.checked)}
-            className="size-5"
-          />
-          {t("seasonPass")}
-        </label>
-      )}
-      {startsToday && (
-        <label className="flex min-h-11 items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={checkIn}
-            onChange={(e) => setCheckIn(e.target.checked)}
-            data-testid="booking-check-in"
-            className="size-5"
-          />
-          {t("checkInNow")}
-        </label>
-      )}
-      <label className="flex flex-col gap-1 text-sm">
-        {t("notes")}
-        <textarea name="notes" maxLength={500} rows={2} className={field} />
-      </label>
-      <button
-        type="submit"
-        disabled={pending}
-        className={`rounded bg-blue-700 px-3 py-3 font-semibold text-white disabled:opacity-60 ${sunPrimary}`}
+      {/* A jolly isn't booked: the whole form greys out until the switch is off (ADR 0036). */}
+      <fieldset
+        disabled={jolly}
+        data-testid="booking-fields"
+        className={`flex min-w-0 flex-col gap-3 ${jolly ? "opacity-50" : ""}`}
       >
-        {pending
-          ? t("saving")
-          : stock.days
-            ? t("bookAnyway")
-            : t(season ? "sellPass" : "book", { count: spots.length })}
-      </button>
-      {stock.days && <StockWarning days={stock.days} />}
-      <ErrorLine failure={failure} />
+        {!single && deckchairsField}
+        <label className="flex flex-col gap-1 text-sm">
+          {t("customerName")}
+          <input
+            name="customerName"
+            required
+            maxLength={100}
+            defaultValue={draft?.customerName}
+            className={field}
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          {t("customerPhone")}
+          <input
+            name="customerPhone"
+            type="tel"
+            inputMode="tel"
+            maxLength={30}
+            defaultValue={draft?.customerPhone}
+            className={field}
+          />
+        </label>
+        {/* Keys: without them React reuses the "to" input, and its date would end the pass. */}
+        {season ? (
+          <div key="pass" className="flex flex-col gap-1">
+            <label className="flex flex-col gap-1 text-sm">
+              {t("firstDay")}
+              <input
+                name="startDate"
+                type="date"
+                required
+                min={firstPassDay(season, today)}
+                max={season.endDate}
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                className={field}
+              />
+            </label>
+            <label className="flex flex-col gap-1 text-sm">
+              {t("lastDayOptional")}
+              <input
+                name="endDate"
+                type="date"
+                min={startDate}
+                max={season.endDate}
+                className={field}
+              />
+              <span className="text-gray-600 dark:text-gray-400">
+                {t("lastDayHint", { date: formatDate(season.endDate) })}
+              </span>
+            </label>
+          </div>
+        ) : (
+          <div key="days" className="flex gap-2">
+            <label className="flex flex-1 flex-col gap-1 text-sm">
+              {t("from")}
+              <input
+                name="startDate"
+                type="date"
+                required
+                min={today}
+                value={startDate}
+                onChange={(e) => changeStart(e.target.value)}
+                className={field}
+              />
+            </label>
+            <label className="flex flex-1 flex-col gap-1 text-sm">
+              {t("to")}
+              <input
+                name="endDate"
+                type="date"
+                required
+                min={startDate}
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                className={field}
+              />
+            </label>
+          </div>
+        )}
+        {openSeason && (
+          <label className="flex min-h-11 items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={asPass}
+              onChange={(e) => togglePass(e.target.checked)}
+              data-testid="booking-pass"
+              className="size-5"
+            />
+            {t("seasonPass")}
+          </label>
+        )}
+        {startsToday && (
+          <label className="flex min-h-11 items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={checkIn}
+              onChange={(e) => setCheckIn(e.target.checked)}
+              data-testid="booking-check-in"
+              className="size-5"
+            />
+            {t("checkInNow")}
+          </label>
+        )}
+        <label className="flex flex-col gap-1 text-sm">
+          {t("notes")}
+          <textarea name="notes" maxLength={500} rows={2} className={field} />
+        </label>
+        <button
+          type="submit"
+          disabled={pending}
+          className={`rounded bg-blue-700 px-3 py-3 font-semibold text-white disabled:opacity-60 ${sunPrimary}`}
+        >
+          {pending
+            ? t("saving")
+            : stock.days
+              ? t("bookAnyway")
+              : t(season ? "sellPass" : "book", { count: spots.length })}
+        </button>
+        {stock.days && <StockWarning days={stock.days} />}
+        <ErrorLine failure={failure} />
+      </fieldset>
     </form>
   );
 }

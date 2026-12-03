@@ -16,6 +16,7 @@ const spot = (position: number) => ({
   kind: "umbrella" as const,
   includedSunbeds: 2,
   maxSunbeds: 4,
+  jolly: false,
 });
 
 afterEach(cleanup);
