@@ -46,9 +46,16 @@ interface PickerProps {
   testId: string;
 }
 
+/** A new key when the stored numbers change, so the pickers reopen with them. */
+function extrasKey(occupant: Occupant): string {
+  return `${occupant.deckchairs}:${occupant.spots.map((s) => s.sunbeds).join(",")}`;
+}
+
 /**
  * Changes the sunbeds of each umbrella and the booking's deckchairs, for the whole booking
  * (ADR 0038). Opens with the stored numbers; a save over someone else's change is refused.
+ * Only the pickers are keyed by the stored numbers: the saved line and errors outlive the
+ * refresh that follows a save or a refusal.
  */
 export function ExtrasForm({ occupant }: { occupant: Occupant }) {
   const t = useTranslations("booking");
@@ -116,7 +123,11 @@ export function ExtrasForm({ occupant }: { occupant: Occupant }) {
           {t("editExtras")}
         </button>
         {saved && (
-          <p role="status" className="text-sm text-green-800 dark:text-green-400">
+          <p
+            role="status"
+            data-testid="extras-saved"
+            className="text-sm text-green-800 dark:text-green-400"
+          >
             {t("extrasSaved")}
           </p>
         )}
@@ -125,6 +136,7 @@ export function ExtrasForm({ occupant }: { occupant: Occupant }) {
   }
   return (
     <form
+      key={extrasKey(occupant)}
       onSubmit={onSubmit}
       onChange={stock.clear}
       data-testid="extras-form"

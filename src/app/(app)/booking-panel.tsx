@@ -880,11 +880,6 @@ function LastDayForm({ occupant, date, today }: DayProps & { occupant: Occupant 
   );
 }
 
-/** A new key when the stored numbers change, so the form reopens with them. */
-function extrasKey(occupant: Occupant): string {
-  return `${occupant.deckchairs}:${occupant.spots.map((s) => s.sunbeds).join(",")}`;
-}
-
 interface DetailsProps extends DayProps {
   occupant: Occupant;
   onClose: () => void;
@@ -974,7 +969,7 @@ export function BookingDetails({ occupant, date, today, onClose, onMove }: Detai
       {!isPass && occupant.endDate >= today && date >= today && !occupant.checkedIn && (
         <HoldForm key={occupant.holdTime} occupant={occupant} />
       )}
-      {occupant.endDate >= today && <ExtrasForm key={extrasKey(occupant)} occupant={occupant} />}
+      {occupant.endDate >= today && <ExtrasForm occupant={occupant} />}
       {occupant.endDate >= today && (
         <button
           type="button"
