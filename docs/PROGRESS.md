@@ -1,17 +1,20 @@
 # Progress
 > Rewritten (not appended) at every `/wrap-up`. Keep under 40 lines. Git history keeps old versions.
 ## Current state
+- `v0.20.1` tagged 2026-12-03 on `main` after #145 and #146 (badges; no migration, no new APK); not deployed yet.
 - `v0.20.0` tagged 2026-12-02 (numbering from the right #138, walkways #142, staircase fix #141; migrations 0019, 0020; no new APK), deployed on the test box (stabilimento.local), first checks fine (owner, 2026-12-02); owner still testing.
   There is only the test box for now; the club (production) box comes next year, for the season (owner, 2026-12-02). Earlier on the test box: `v0.19.3`, `v0.19.2` (new APK), `v0.19.1`, `v0.19.0`, `v0.18.7`, `v0.18.6`, `v0.18.4`, `v0.18.3`. `v0.18.5`: docs-only, tagged by mistake. No backups on the box yet.
 ## Done this session
-- #141: each map line stays on one row when numbered from the right. #140 closed (superseded by #142).
-- #142 `feat/walkways`: walkways one umbrella wide per space (add/change/remove in Impostazioni spiaggia, sand cells on the map, numbers skip them, activity entries). Umbrellas under a walkway are retired (`spot.retired_at`), not deleted; only bookings from today on block, listed in the form (owner, 2026-12-02). Two reviews, findings fixed; security: no findings.
-- Release docs for v0.20.0. Last full counts: 1683 unit/integration pass; 151 e2e (2026-12-02, clean database).
+- #146 `feat/tile-badges` (merged 2026-12-03, in `v0.20.1`): booking-type badges on every tile (sun, calendar + days left, star; faded when the booking left), status icons (arrived, no-show, hold time), free-only counts, a tappable key under them (ADR 0035). Reviewed, findings fixed.
+- `feat/jolly` (no PR yet; branched from #146 before it merged): jolly umbrellas, spares kept free (ADR 0036, migration `0021`). Any staff member flips the "Jolly" switch in a free umbrella's panel; the form greys out; not bookable, not counted free, skipped by quick book. Review + security: no blockers, findings fixed.
+- #145 (merged 2026-12-02): roadmap numbering line. Stray tag/release `v.0.20.0` on GitHub: owner to delete. Last full counts: 1720 unit/integration, 153 e2e (2026-12-03, clean database).
 ## Next up
-1. Owner: finish testing v0.20.0 on the test box (walkways: future booking listed, past booking kept, move/remove restores; maps on SM-T220, OnePlus, Surface). Before the season: set up the club box (RUNBOOK first install, backups).
+1. Owner: merge the jolly PR (base `main`); tag `v0.21.0` (migration `0021`, no new APK) and test on the box (badges on SM-T220/OnePlus/Surface, jolly switch).
 2. Regular-customer history (`feat/customer-history`, Milestone 2, unblocked). Cabins (`feat/cabins`) still need the owner's description (how many, day or season, tied to an umbrella?).
-3. Owner: GDPR retention and phone masking. On hold (owner, 2026-11-27): backups (RUNBOOK; delete `feat/backups`), the till's make and model.
+3. Owner: finish testing v0.20.0 walkways; before the season set up the club box (RUNBOOK, backups). GDPR retention and phone masking; till make and model on hold.
 ## Open questions
+- Badges: white with a black outline; owner to confirm or pick Arturo colours (ADR 0017). Badge size on the plain 52px tiles is small.
+- Jolly: undoing a move or cancel may put a booking back on a jolly (allowed, ADR 0036); no e2e for a jolly set from another tablet while a form is open.
 - Walkways: a past date's map and counts show today's layout (retired umbrellas hidden on every date).
 - Themes: with a panel open on a 1280px tablet the map scrolls sideways, and tiles reflow when the panel opens (a quick second tap can miss); fixed track widths? Theme the activity list's "Ripristina" buttons? Day colours on the date bar in Light/Dark too? Remove Light/Dark later? Android full brightness in sun themes (APK rebuild)?
 - Till (fiscal receipts): can the app send each sale to the club's registered till (RT) on the local network? Needs the till's make and model (owner).

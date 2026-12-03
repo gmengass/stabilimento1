@@ -9,6 +9,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: [SemVer](ht
   booked or moved onto, isn't counted as free and quick book skips it; turn the switch off to book
   it. Any staff member can set it; each change shows in the activity list (ADR 0036, migration
   `0021`, with a rollback).
+## [0.20.1] - 2026-12-03
+Update with `scripts/update.sh v0.20.1` (no migration; no new APK).
 ### Changed
 - Map: every booked umbrella shows its booking type in the top-right corner: a sun for one day, a
   calendar with the days left for several days (1 = the last day), a star for a season pass. A
