@@ -6,6 +6,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: [SemVer](ht
 ### Changed
 - Booking panel: the Remove button on each umbrella row shows only when two or more umbrellas
   are picked; with one umbrella, close the panel instead.
+- Booking panel: on phones and in the Arturo and Sera themes, the book button ("Prenota", or
+  "Vendi abbonamento" for a season pass) sits in the panel's header next to Close, so it no longer
+  needs scrolling to. A stock warning or an error still shows at the bottom of the form and
+  scrolls into view. Light and Dark on a tablet have no header and keep the button at the bottom.
 
 ## [0.20.2] - 2026-12-03
 Update with `scripts/update.sh v0.20.2` (migration `0021`, with a rollback; `update.sh` takes a

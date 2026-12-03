@@ -1,7 +1,7 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 
 import itMessages from "../messages/it.json";
-import { ADMIN_STATE } from "./helpers";
+import { ADMIN_STATE, BOOKING_SUBMIT } from "./helpers";
 
 // A fresh context per test, so the theme cookie never leaks into other specs.
 test.use({ storageState: ADMIN_STATE, colorScheme: "light" });
@@ -203,7 +203,7 @@ test("a booked tile shows its booking-type badge in sun and light themes", async
   const panel = page.locator("aside");
   await tile.click();
   await panel.locator('input[name="customerName"]').fill(`Mark ${Date.now()}`);
-  await panel.locator('form button[type="submit"]').click();
+  await panel.locator(BOOKING_SUBMIT).click();
   await expect(panel).toHaveCount(0);
 
   const badge = tile.getByTestId("tile-kind");
@@ -226,7 +226,7 @@ test("a multi-day booking counts down its days left, and the key names each badg
   await tile.click();
   await panel.locator('input[name="customerName"]').fill(`Days ${Date.now()}`);
   await panel.locator('input[name="endDate"]').fill("2093-07-22");
-  await panel.locator('form button[type="submit"]').click();
+  await panel.locator(BOOKING_SUBMIT).click();
   await expect(panel).toHaveCount(0);
   await expect(tile.getByTestId("days-left")).toHaveText("3");
 

@@ -12,6 +12,7 @@ import { tileExtras } from "@/lib/booking/tile-extras";
 import { BookingDetails, NewBookingForm, NoShowDay, ReleasedDay } from "./booking-panel";
 import { initialPanel } from "./initial-panel";
 import { MoveForm, type MoveTargets } from "./move-form";
+import { PanelActionSlot } from "./panel-action";
 import { QuickBookForm, SuggestionBar, type QuickBookPick } from "./quick-book";
 import { sunOnBand, sunPrimary } from "@/components/button-classes";
 
@@ -80,6 +81,7 @@ export function BeachBoard({
   const [moveFor, setMoveFor] = useState<number | null>(null);
   /** Phones: the sheet is folded down to its header. */
   const [collapsed, setCollapsed] = useState(false);
+  const [actionSlot, setActionSlot] = useState<HTMLElement | null>(null);
   /** The panel content the sheet last showed (see `panelKey`). */
   const [shownKey, setShownKey] = useState<string | null>(null);
   const quickBookButton = useRef<HTMLButtonElement>(null);
@@ -548,6 +550,7 @@ export function BeachBoard({
             >
               {panelTitle}
             </h2>
+            <div ref={setActionSlot} className={collapsed ? "hidden" : "contents"} />
             <button
               type="button"
               data-sheet-toggle
@@ -568,7 +571,7 @@ export function BeachBoard({
             </button>
           </div>
           <div id={contentId} className={collapsed ? "max-md:hidden" : undefined}>
-            {panel}
+            <PanelActionSlot value={actionSlot}>{panel}</PanelActionSlot>
           </div>
         </aside>
       )}

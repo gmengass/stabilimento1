@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { ADMIN_STATE, ensureBeach } from "./helpers";
+import { ADMIN_STATE, ensureBeach, BOOKING_SUBMIT } from "./helpers";
 
 // A year no other spec books in (they use 2090–2093). The stock project runs after the others
 // (playwright.config.ts): while a stock is set, their bookings could be warned too.
@@ -55,7 +55,7 @@ test("an admin sets the sunbed stock; a booking over it is warned, then booked a
     const panel = page.locator("aside");
     await freeSpot(page).click();
     await panel.locator('input[name="customerName"]').fill(customer);
-    const submit = panel.locator('form button[type="submit"]');
+    const submit = panel.locator(BOOKING_SUBMIT);
     await submit.click();
     await expect(panel.getByTestId("stock-warning")).toBeVisible();
 
@@ -78,7 +78,7 @@ test("a move to new dates over the stock is warned, then moved anyway", async ({
   await page.goto(`/?date=${from}`);
   await freeSpot(page).click();
   await panel.locator('input[name="customerName"]').fill(customer);
-  await panel.locator('form button[type="submit"]').click();
+  await panel.locator(BOOKING_SUBMIT).click();
   await expect(panel).toHaveCount(0);
 
   try {

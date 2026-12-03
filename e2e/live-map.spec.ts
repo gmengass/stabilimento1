@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 
-import { ADMIN_STATE } from "./helpers";
+import { ADMIN_STATE, BOOKING_SUBMIT } from "./helpers";
 
 // Two devices on the same map: both reuse the admin's saved session (sign-in is rate-limited).
 // A year no other spec books in (they use 2090–2094), one day per test.
@@ -28,7 +28,7 @@ async function book(page: Page, number: string, customer: string) {
   const panel = page.locator("aside");
   await spotButton(page, number).click();
   await panel.locator('input[name="customerName"]').fill(customer);
-  await panel.locator('form button[type="submit"]').click();
+  await panel.locator(BOOKING_SUBMIT).click();
   await expect(panel).toHaveCount(0);
 }
 

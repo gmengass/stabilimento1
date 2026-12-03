@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { ADMIN_STATE } from "./helpers";
+import { ADMIN_STATE, BOOKING_SUBMIT } from "./helpers";
 
 // A year no other spec books in (they use 2090–2092), one day per test.
 const DAYS = { move: "2093-07-01", undo: "2093-07-02" };
@@ -32,7 +32,7 @@ async function bookAndMove(page: Page, date: string, customer: string) {
   const panel = page.locator("aside");
   await spotButton(page, from).click();
   await panel.locator('input[name="customerName"]').fill(customer);
-  await panel.locator('form button[type="submit"]').click();
+  await panel.locator(BOOKING_SUBMIT).click();
   await expect(panel).toHaveCount(0);
 
   // Wait for the map to show the booking: a live update from another worker can otherwise leave

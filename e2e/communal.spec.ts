@@ -1,7 +1,7 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { Client } from "pg";
 
-import { ADMIN_STATE, SIGN_IN_ADDRESS, logInAs, ownSignInBucket } from "./helpers";
+import { ADMIN_STATE, SIGN_IN_ADDRESS, logInAs, ownSignInBucket, BOOKING_SUBMIT } from "./helpers";
 
 // Shared tablet accounts (ADR 0025). A year no other spec books in (they use 2090 to 2095).
 // Selectors avoid translated text: another test switches the shared admin's language.
@@ -38,7 +38,7 @@ async function submitBooking(page: Page, customer: string): Promise<void> {
   await spotButton(page, await firstFree(page)).click();
   const panel = page.locator("aside");
   await panel.locator('input[name="customerName"]').fill(customer);
-  await panel.locator('form button[type="submit"]').click();
+  await panel.locator(BOOKING_SUBMIT).click();
 }
 
 async function createAccount(

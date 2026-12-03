@@ -1,7 +1,7 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 
 import itMessages from "../messages/it.json";
-import { ADMIN_STATE } from "./helpers";
+import { ADMIN_STATE, BOOKING_SUBMIT } from "./helpers";
 
 // Booking panel colours in Arturo and Sera (docs/plans/theme-panel.md). Far-off dates of its own,
 // so no other spec books on them.
@@ -60,7 +60,7 @@ async function bookAndOpen(page: Page, day: string): Promise<string> {
   const number = await openNewBooking(page, day);
   const customer = `Panel ${Date.now()}`;
   await page.locator('aside input[name="customerName"]').fill(customer);
-  await page.locator('aside form button[type="submit"]').click();
+  await page.locator(`aside ${BOOKING_SUBMIT}`).click();
   await expect(page.locator("aside")).toHaveCount(0);
   await openBooking(page, number, customer);
   return customer;
@@ -85,7 +85,7 @@ test("arturo: green band, white panel, orange main button, green outlined button
   await expect(title).toHaveText(/^\d+ · Nuova prenotazione$/);
   await expect(title).toHaveCSS("font-size", "15px");
   expect((await style(page, "aside")).background).toBe("rgb(255, 255, 255)");
-  expect(await style(page, 'aside form button[type="submit"]')).toMatchObject({
+  expect(await style(page, `aside ${BOOKING_SUBMIT}`)).toMatchObject({
     background: ORANGE,
     color: DARK_BROWN,
   });
@@ -134,7 +134,7 @@ test("light keeps today's panel: no band on a tablet, blue main button", async (
   await useTheme(context, baseURL, "light");
   await openNewBooking(page, "2097-08-04");
   expect((await style(page, "[data-panel-band]")).display).toBe("none");
-  const submit = await style(page, 'aside form button[type="submit"]');
+  const submit = await style(page, `aside ${BOOKING_SUBMIT}`);
   expect(submit.background).not.toBe(ORANGE);
   expect(submit.color).toBe("rgb(255, 255, 255)");
 });
@@ -162,7 +162,7 @@ test("arturo: the band's Close closes every panel", async ({ page, context, base
   await spot(page, number).click();
   const customer = `Panel ${Date.now()}`;
   await page.locator('aside input[name="customerName"]').fill(customer);
-  await page.locator('aside form button[type="submit"]').click();
+  await page.locator(`aside ${BOOKING_SUBMIT}`).click();
   await expect(page.locator("aside")).toHaveCount(0);
 
   await openBooking(page, number, customer);
@@ -191,4 +191,28 @@ test.describe("on a phone", () => {
     await page.locator("[data-sheet-close]").click();
     await expect(page.locator("aside")).toHaveCount(0);
   });
+});
+
+test("arturo: the main button sits in the band, books, and greys out for a jolly", async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await useTheme(context, baseURL, "arturo");
+  await openNewBooking(page, "2097-08-06");
+  const band = page.locator("[data-panel-band]");
+  await expect(band.locator(BOOKING_SUBMIT)).toHaveText(itMessages.booking.bookShort);
+  await expect(page.locator(`aside form ${BOOKING_SUBMIT}`)).toHaveCount(0);
+
+  await page.getByTestId("jolly-switch").check();
+  await expect(band.locator(BOOKING_SUBMIT)).toBeDisabled();
+  await page.getByTestId("jolly-switch").uncheck();
+  await expect(band.locator(BOOKING_SUBMIT)).toBeEnabled();
+
+  await band.locator(BOOKING_SUBMIT).click();
+  await expect(page.locator('aside input[name="customerName"]')).toBeFocused();
+  const customer = `Band ${Date.now()}`;
+  await page.locator('aside input[name="customerName"]').fill(customer);
+  await page.keyboard.press("Enter");
+  await expect(page.locator("aside")).toHaveCount(0);
 });

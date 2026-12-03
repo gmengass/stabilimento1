@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { ADMIN_STATE } from "./helpers";
+import { ADMIN_STATE, BOOKING_SUBMIT } from "./helpers";
 
 // The same far-off season as season-pass.spec.ts, so neither spec blocks the other from adding it;
 // booked on days that spec leaves alone.
@@ -76,7 +76,7 @@ test("a booking shows its suggested price and can be marked paid, then undone", 
   const panel = page.locator("aside");
   await panel.locator('input[name="customerName"]').fill(customer);
   await panel.locator('input[name="endDate"]').fill(TO);
-  await panel.locator('form button[type="submit"]').click();
+  await panel.locator(BOOKING_SUBMIT).click();
   await expect(panel).toHaveCount(0);
 
   const label = page.locator("span[aria-hidden]", { hasText: new RegExp(`^${number}$`) });

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { ADMIN_STATE } from "./helpers";
+import { ADMIN_STATE, BOOKING_SUBMIT } from "./helpers";
 
 // ADR 0036. Runs last: a jolly is never free, on any day, so it would change other specs'
 // counts. It clears the mark again before it books. Selectors avoid translated text.
@@ -53,7 +53,7 @@ test("any user makes an umbrella a jolly: the form greys out, it isn't free, the
   await expect(panel.locator('input[name="customerName"]')).toBeEnabled();
   await expect.poll(() => freeUmbrellas(page)).toBe(free);
   await panel.locator('input[name="customerName"]').fill(`Jolly ${Date.now()}`);
-  await panel.locator('form button[type="submit"]').click();
+  await panel.locator(BOOKING_SUBMIT).click();
   await expect(panel).toHaveCount(0);
   await expect(tile.getByTestId("tile-kind")).toHaveAttribute("data-kind", "day");
 });

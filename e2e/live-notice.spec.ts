@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 
-import { ADMIN_STATE } from "./helpers";
+import { ADMIN_STATE, BOOKING_SUBMIT } from "./helpers";
 
 // Search and admin pages don't refresh under the user: they say something changed elsewhere and
 // offer a reload (ADR 0030). A year no other spec books in.
@@ -36,7 +36,7 @@ test("search says bookings changed elsewhere, and a reload shows the new booking
     .first()
     .click();
   await panel.locator('input[name="customerName"]').fill(customer);
-  await panel.locator('form button[type="submit"]').click();
+  await panel.locator(BOOKING_SUBMIT).click();
   await expect(panel).toHaveCount(0);
 
   const notice = search.getByTestId("live-changed");
@@ -64,7 +64,7 @@ test("an admin page says the setup changed elsewhere, but not for a booking", as
     .first()
     .click();
   await panel.locator('input[name="customerName"]').fill(`Not setup ${Date.now()}`);
-  await panel.locator('form button[type="submit"]').click();
+  await panel.locator(BOOKING_SUBMIT).click();
   await expect(panel).toHaveCount(0);
   await seasons.waitForTimeout(2_000);
   await expect(seasons.getByTestId("live-changed")).toHaveCount(0);
