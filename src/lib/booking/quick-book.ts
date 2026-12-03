@@ -53,33 +53,46 @@ async function loadFreeUmbrellas(
   startDate: string,
   endDate: string,
 ): Promise<Umbrella[]> {
-  return db
-    .selectFrom("spot")
-    .innerJoin("area_line", "area_line.id", "spot.line_id")
-    .select([
-      "spot.id as spotId",
-      "spot.number",
-      "area_line.number as line",
-      "spot.position",
-      "spot.max_sunbeds as maxSunbeds",
-    ])
-    .where("spot.area_id", "=", areaId)
-    .where("spot.kind", "=", "umbrella")
-    .where("spot.retired_at", "is", null)
-    .where("spot.jolly", "=", false)
-    .where(({ not, exists, selectFrom }) =>
-      not(
-        exists(
-          selectFrom("spot_day")
-            .select("spot_day.spot_id")
-            .whereRef("spot_day.spot_id", "=", "spot.id")
-            .where("spot_day.state", "=", "booked")
-            .where("spot_day.date", ">=", startDate)
-            .where("spot_day.date", "<=", endDate),
+  return (
+    db
+      .selectFrom("spot")
+      .innerJoin("area_line", "area_line.id", "spot.line_id")
+      .select([
+        "spot.id as spotId",
+        "spot.number",
+        "area_line.number as line",
+        "spot.position",
+        "spot.max_sunbeds as maxSunbeds",
+      ])
+      .where("spot.area_id", "=", areaId)
+      .where("spot.kind", "=", "umbrella")
+      .where("spot.retired_at", "is", null)
+      // A jolly day is kept free (ADR 0037): never suggested.
+      .where(({ not, exists, selectFrom }) =>
+        not(
+          exists(
+            selectFrom("spot_jolly")
+              .select("spot_jolly.spot_id")
+              .whereRef("spot_jolly.spot_id", "=", "spot.id")
+              .where("spot_jolly.day", ">=", startDate)
+              .where("spot_jolly.day", "<=", endDate),
+          ),
         ),
-      ),
-    )
-    .execute();
+      )
+      .where(({ not, exists, selectFrom }) =>
+        not(
+          exists(
+            selectFrom("spot_day")
+              .select("spot_day.spot_id")
+              .whereRef("spot_day.spot_id", "=", "spot.id")
+              .where("spot_day.state", "=", "booked")
+              .where("spot_day.date", ">=", startDate)
+              .where("spot_day.date", "<=", endDate),
+          ),
+        ),
+      )
+      .execute()
+  );
 }
 
 /**

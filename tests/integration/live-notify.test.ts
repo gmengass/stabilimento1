@@ -23,7 +23,7 @@ const LIVE_PREFIX = "0010_";
 const FENCE = "live_test_fence";
 
 /** Every table whose changes the map shows; `price` since 0017 (ADR 0029), `walkway` since 0020
- * (ADR 0034). */
+ * (ADR 0034), `spot_jolly` since 0022 (ADR 0037). */
 const WATCHED = [
   "area",
   "area_line",
@@ -35,6 +35,7 @@ const WATCHED = [
   "season",
   "spot",
   "spot_day",
+  "spot_jolly",
   "venue",
   "walkway",
 ];
