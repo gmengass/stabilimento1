@@ -24,7 +24,7 @@ screens within seconds. Customers never use the app. They are contact details on
   the current one has ended
 - **Booking**: customer, kind (day | multi_day | season), start_date (a season pass's first day),
   end_date (inclusive local dates), season, status, notes, hold_until (optional override),
-  deckchairs (0 to 2 per umbrella, ADR 0020); paid_at, paid_by, paid_suggested_cents (the
+  deckchairs (0 to 2 per umbrella, ADR 0020; changed in place with the sunbeds, ADR 0038); paid_at, paid_by, paid_suggested_cents (the
   "paid" tick and the suggested price when it was ticked, ADR 0029)
 - **BookingSpot**: booking, spot, sunbeds (how many go with this umbrella), current (false once
   a move took the booking off this umbrella; its used days stay on record)

@@ -8,9 +8,8 @@ Follow-up named in [ADR 0020](../decisions/0020-deckchairs.md) §Consequences. N
 - Undo: `audit_log.change` (`RecordedChange`, `src/lib/booking/audit.ts`). Moves already record per-umbrella
   sunbeds (`SpotFlag`), checked by `spotsAsLeft` and written back by `applyFlags`. The edit reuses that, plus an
   optional `BookingState.deckchairs`.
-- Migration `0023_audit_extras`: `audit_log_action_check` lists the allowed actions (0007/0008/0009), so
-  `extras` must be added; down drops it again (refuses if `extras` rows exist? no: deletes nothing, re-adds the
-  old list only when no `extras` rows remain, else errors with a clear message).
+- Migration `0023_audit_extras`: `audit_log_action_check` lists the allowed actions (0007/0008/0009/0017),
+  so `extras` must be added; the rollback refuses while `extras` entries exist.
 
 ## Files
 - `src/lib/booking/extras.ts` (new): `editExtras(db, userId, input, today)` + zod schema.
@@ -32,7 +31,7 @@ Map tiles update through the existing live triggers (migration 0010, ADR 0019).
 1. On an active booking with a day from today on, "Modifica lettini/sdraio" opens pickers with the current values.
 2. Saving changes the whole booking (season passes too); tiles' `+L/-L/+S` update on other tablets.
 3. Over `max_sunbeds` or over 2 deckchairs per umbrella is refused; nothing written.
-4. Stock over on any day from today on → warning listing the days; "Salva comunque" saves. Lowering never warns.
+4. Stock over on any day from today on → warning listing the days; "Salva comunque" saves. Only days the booking holds count. Lowering never warns.
 5. Activity: "Rossi: lettini 2→3, sdraio 0→1"; undo restores (own 30 min, admin any).
 6. Undo refused (`changed`) after a later cancel, move or edit.
 7. No-op, cancelled, ended or outdated-form edits change nothing and show an error.

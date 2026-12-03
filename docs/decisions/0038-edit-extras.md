@@ -16,11 +16,14 @@ and book again, losing the history and retyping the name and phone.
 - **Limits as at creation**: each umbrella's `max_sunbeds`; at most 2 deckchairs per umbrella.
   Refused (nothing written) when over.
 - **Stock** (ADR 0021/0026): an item that goes up is checked on every booked day from today on;
-  over stock warns with the days and "Salva comunque" saves. Lowering never warns.
+  over stock warns with the days and "Salva comunque" saves. Only days the booking holds count
+  (not given-back or no-show days). Lowering never warns.
 - **Concurrency**: the form sends the values it opened with; if the booking was changed, moved or
   cancelled meanwhile the save is refused (`changed`). The booking row is locked as for cancel and move.
 - **Audit and undo**: activity entry `extras` ("Rossi: lettini 2→3, sdraio 0→1"), undone by the
-  usual rules (own 30 minutes, admin any); refused if the booking changed since. Undo does not
+  usual rules (own 30 minutes, admin any); refused if the booking changed since. While a later
+  change stands, an earlier change or move can't be undone either (even a deckchairs-only change
+  blocks an older move): undo the later one first. Undo does not
   re-check limits or stock, like other undos. Migration `0023` adds `extras` to the allowed audit
   actions (rollback removes it; it fails while `extras` entries exist).
 
