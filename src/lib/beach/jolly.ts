@@ -16,7 +16,8 @@ export type JollyResult =
 
 /**
  * Sets or clears the jolly on umbrellas for one day (ADR 0037): any staff member, from the map,
- * today or later. An umbrella booked that day can't be a jolly. Only the umbrellas that change are
+ * today or later. Only a day with nothing on the umbrella can be a jolly: not booked, not given
+ * back by a pass holder, not a no-show, so restoring one never lands on a jolly. Only the umbrellas that change are
  * written and logged; none changing is not an error (another tablet got there first).
  */
 export async function setJolly(
@@ -62,14 +63,13 @@ export async function setJolly(
 }
 
 async function mark(tx: Kysely<DB>, spotIds: number[], day: string) {
-  const booked = await tx
+  const used = await tx
     .selectFrom("spot_day")
     .select("spot_id")
     .where("spot_id", "in", spotIds)
     .where("date", "=", day)
-    .where("state", "=", "booked")
     .executeTakeFirst();
-  if (booked) return "taken" as const;
+  if (used) return "taken" as const;
   const rows = await tx
     .insertInto("spot_jolly")
     .values(spotIds.map((spotId) => ({ spot_id: spotId, day })))

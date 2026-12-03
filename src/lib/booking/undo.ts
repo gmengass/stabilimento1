@@ -201,8 +201,8 @@ async function applyCheckIns(
 }
 
 /**
- * Umbrellas a (reversed) change would book again that someone else has booked since, or that a
- * walkway has retired since (ADR 0034).
+ * Umbrellas a (reversed) change would book again that someone else has booked since, that a
+ * walkway has retired since (ADR 0034), or that are a jolly on that day since (ADR 0037).
  */
 async function takenSince(tx: Kysely<DB>, change: RecordedChange): Promise<Clash[]> {
   const rebooked = [
@@ -236,8 +236,20 @@ async function takenSince(tx: Kysely<DB>, change: RecordedChange): Promise<Clash
   const underWalkway = rebooked
     .filter((day) => retiredNumber.has(day.spotId))
     .map((day) => ({ spotNumber: retiredNumber.get(day.spotId)!, date: day.date }));
+  const jollies = await tx
+    .selectFrom("spot_jolly")
+    .select(["spot_id", "day"])
+    .where("spot_id", "in", [...new Set(rebooked.map((day) => day.spotId))])
+    .where("day", ">=", dates[0])
+    .where("day", "<=", dates[dates.length - 1])
+    .execute();
+  const numberOf = new Map(spots.map((s) => [s.id, s.number]));
+  const onJolly = jollies
+    .filter((row) => wanted.has(`${row.spot_id}:${row.day}`))
+    .map((row) => ({ spotNumber: numberOf.get(row.spot_id)!, date: row.day }));
   return [
     ...underWalkway,
+    ...onJolly,
     ...booked
       .filter((row) => wanted.has(`${row.spot_id}:${row.date}`))
       .map((row) => ({ spotNumber: row.spotNumber, date: row.date })),

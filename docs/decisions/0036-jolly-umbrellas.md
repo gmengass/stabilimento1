@@ -35,6 +35,6 @@ quick book offered them and they counted as free.
 
 ## Consequences
 - Undoing a change (a cancel, a move) can put a booking back on an umbrella made jolly since; it
-  is allowed, as the booking was there first.
+  is allowed, as the booking was there first. (Superseded by ADR 0037: undo now refuses a jolly day.)
 - A free jolly shows only the joker, even on a day someone didn't arrive or a pass holder gave
   back; the key counts it as a jolly.
