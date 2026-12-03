@@ -201,17 +201,28 @@ export function ClockXIcon({ className }: { className?: string }) {
   );
 }
 
-/** A jester's hat, solid so it reads at badge size: a jolly, the spare kept free (ADR 0036). */
+/**
+ * A jester's hat: three floppy points with bells over a zigzag band, solid so it reads at badge
+ * size. The white outline separates the points on the badge's white (ADR 0036).
+ */
 export function JokerIcon({ className }: { className?: string }) {
   return (
     <Icon className={className}>
-      <path
+      <g
+        transform="translate(12 12) scale(0.9) translate(-12 -12)"
         fill="currentColor"
-        d="M7 18C7 9 4 6 2 13.5C4.5 9.5 9.5 9 12 18C14.5 9 19.5 9.5 22 13.5C20 6 17 9 17 18Z"
-      />
-      <path d="M6 18h12v3H6z" />
-      <circle fill="currentColor" cx="2" cy="15.6" r="1.8" />
-      <circle fill="currentColor" cx="22" cy="15.6" r="1.8" />
+        stroke="#fff"
+        strokeWidth="0.9"
+        paintOrder="stroke"
+      >
+        <path d="M11 15C10.6 6.6 3.6 4.8 1.2 12.6C3 10.6 5.6 10.6 6.6 15Z" />
+        <path d="M13 15C13.6 6.8 20.4 5 22.8 12.6C21 10.6 18.4 10.8 17.4 15Z" />
+        <path d="M10.2 15C9.6 5.4 13.6 0.8 20.4 2.4C15.6 3.8 13.2 7.8 14 15Z" />
+        <circle cx="1.6" cy="14.6" r="2" />
+        <circle cx="22.4" cy="14.6" r="2" />
+        <circle cx="20.6" cy="2.8" r="2" />
+        <path d="M5.6 15.4L7.7 13.9L9.8 15.4L12 13.9L14.2 15.4L16.3 13.9L18.4 15.4V20.2Q12 21.8 5.6 20.2Z" />
+      </g>
     </Icon>
   );
 }
