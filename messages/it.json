@@ -527,6 +527,12 @@
     "rateLimited": "Troppe ricerche in poco tempo. Attendi un minuto e riprova.",
     "close": "Chiudi la ricerca"
   },
+  "leaveGuard": {
+    "title": "Prenotazione non salvata",
+    "text": "Hai scritto dei dati in una nuova prenotazione. Se esci adesso vanno persi.",
+    "stay": "Continua la prenotazione",
+    "discard": "Esci senza salvare"
+  },
   "acting": {
     "title": "Chi sta facendo questa operazione?",
     "actingAs": "Operatore: {name}",

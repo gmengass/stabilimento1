@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useRef, type KeyboardEvent } from "react";
 import { isBookingDate } from "@/i18n/format";
 import { CalendarIcon } from "./icons";
+import { useLeaveGuard } from "./leave-guard";
 
 /** Keys that edit the field. Space, Alt+Down and the like open the picker instead. */
 const TYPING_KEYS = /^(\d|Arrow(Up|Down|Left|Right)|Backspace|Delete)$/;
@@ -34,10 +35,17 @@ export function DateJump({ date, areaId, label, toneClass = "" }: Props) {
   const t = useTranslations("map");
   const router = useRouter();
   const typing = useRef(false);
+  const input = useRef<HTMLInputElement>(null);
+  const { confirmLeave } = useLeaveGuard();
 
   const go = (value: string) => {
     if (value === date || !isBookingDate(value)) return;
-    router.push(`/?${new URLSearchParams({ area: String(areaId), date: value })}`);
+    confirmLeave(
+      () => router.push(`/?${new URLSearchParams({ area: String(areaId), date: value })}`),
+      () => {
+        if (input.current) input.current.value = date;
+      },
+    );
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -58,6 +66,7 @@ export function DateJump({ date, areaId, label, toneClass = "" }: Props) {
       <CalendarIcon className={label ? "max-md:hidden" : ""} />
       {label ? <DayText label={label} /> : <span className="sr-only">{t("calendar")}</span>}
       <input
+        ref={input}
         type="date"
         aria-label={label ? t("calendarOn", { day: label.full }) : undefined}
         defaultValue={date}

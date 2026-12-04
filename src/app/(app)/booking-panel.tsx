@@ -182,6 +182,21 @@ interface NewProps {
   initial?: { draft: QuickBookDraft; sunbeds: Record<number, number> };
   onRemove: (spotId: number) => void;
   onDone: () => void;
+  /** Told whether a name, phone or notes are written, so leaving can ask first. */
+  onDirtyChange?: (dirty: boolean) => void;
+}
+
+/** Fields whose typed text is lost when the form closes unsaved. */
+const TYPED_FIELDS = ["customerName", "customerPhone", "notes"];
+
+function hasTypedText(form: HTMLFormElement): boolean {
+  return TYPED_FIELDS.some((name) => {
+    const element = form.elements.namedItem(name);
+    return (
+      (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) &&
+      element.value.trim() !== ""
+    );
+  });
 }
 
 /** The later of two local dates. */
@@ -201,7 +216,8 @@ function firstPassDay(season: OpenSeason, today: string): string {
 }
 
 export function NewBookingForm(props: NewProps) {
-  const { areaName, date, today, spots, openSeason, initial, onRemove, onDone } = props;
+  const { areaName, date, today, spots, openSeason, initial, onRemove, onDone, onDirtyChange } =
+    props;
   const t = useTranslations("booking");
   const { run } = useActing();
   const [pending, startTransition] = useTransition();
@@ -224,6 +240,13 @@ export function NewBookingForm(props: NewProps) {
   const [savingJolly, startJolly] = useTransition();
   const formId = useId();
   const outcome = useRef<HTMLDivElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // A quick book draft already has a name; closing the form clears the flag.
+  useEffect(() => {
+    if (formRef.current) onDirtyChange?.(hasTypedText(formRef.current));
+    return () => onDirtyChange?.(false);
+  }, [onDirtyChange]);
 
   // The main button may sit in the header band: bring a warning or an error into view.
   useEffect(() => {
@@ -318,7 +341,14 @@ export function NewBookingForm(props: NewProps) {
   );
 
   return (
-    <form id={formId} onSubmit={onSubmit} onChange={stock.clear} className="flex flex-col gap-3">
+    <form
+      ref={formRef}
+      id={formId}
+      onSubmit={onSubmit}
+      onChange={stock.clear}
+      onInput={(event) => onDirtyChange?.(hasTypedText(event.currentTarget))}
+      className="flex flex-col gap-3"
+    >
       <PanelAction>
         <button
           type="submit"
