@@ -73,6 +73,8 @@ test("emptying a suggestion on the map ends quick book: the next spot starts bla
   const suggestion = page.getByTestId("quick-book-suggestion");
   const [number = ""] = (await suggestion.innerText()).match(/\b\d{3}\b/g) ?? [];
   await spotButton(page, number).click();
+  // The draft's name would be lost: leaving asks first.
+  await page.getByTestId("leave-discard").click();
   await expect(page.locator('input[name="customerName"]')).toHaveCount(0);
 
   const other = page
