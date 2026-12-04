@@ -527,6 +527,12 @@
     "rateLimited": "Too many searches in a short time. Wait a minute and try again.",
     "close": "Close search"
   },
+  "leaveGuard": {
+    "title": "Booking not saved",
+    "text": "You have entered details in a new booking. If you leave now they will be lost.",
+    "stay": "Keep booking",
+    "discard": "Leave without saving"
+  },
   "acting": {
     "title": "Who is doing this?",
     "actingAs": "Acting as {name}",

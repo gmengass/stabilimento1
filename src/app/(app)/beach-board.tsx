@@ -15,6 +15,7 @@ import { MoveForm, type MoveTargets } from "./move-form";
 import { PanelActionSlot } from "./panel-action";
 import { QuickBookForm, SuggestionBar, type QuickBookPick } from "./quick-book";
 import { sunOnBand, sunPrimary } from "@/components/button-classes";
+import { LeaveGuardProvider, useUnsavedGuard } from "@/components/leave-guard";
 
 const noticeKey = {
   taken: "spotsTaken",
@@ -90,6 +91,8 @@ export function BeachBoard({
   const openedByKeyboard = useRef(false);
   const focusWasInPanel = useRef(false);
   const sheet = useRef<HTMLElement>(null);
+  const { guard, setDirty, dialog } = useUnsavedGuard(sheet);
+  const { confirmLeave } = guard;
   const contentId = useId();
   const ts = useTranslations("sheet");
   const tb = useTranslations("booking");
@@ -148,13 +151,15 @@ export function BeachBoard({
   }
 
   function openQuickBook(viaKeyboard: boolean) {
-    lastSpotId.current = null;
-    openedByKeyboard.current = viaKeyboard;
-    setNotice(null);
-    setSelected([]);
-    setPick(null);
-    setOpenBooking(null);
-    setQuickForm(true);
+    confirmLeave(() => {
+      lastSpotId.current = null;
+      openedByKeyboard.current = viaKeyboard;
+      setNotice(null);
+      setSelected([]);
+      setPick(null);
+      setOpenBooking(null);
+      setQuickForm(true);
+    });
   }
 
   function startMove() {
@@ -223,10 +228,12 @@ export function BeachBoard({
     // closes onto Quick book, as before.
     lastSpotId.current = occupant ? spot.id : null;
     if (occupant) {
-      setSelected([]);
-      setPick(null);
-      setQuickForm(false);
-      setOpenBooking(occupant.bookingId === openBooking ? null : occupant.bookingId);
+      confirmLeave(() => {
+        setSelected([]);
+        setPick(null);
+        setQuickForm(false);
+        setOpenBooking(occupant.bookingId === openBooking ? null : occupant.bookingId);
+      });
       return;
     }
     setOpenBooking(null);
@@ -234,7 +241,9 @@ export function BeachBoard({
     const next = selected.some((s) => s.id === spot.id)
       ? selected.filter((s) => s.id !== spot.id)
       : [...selected, spot];
-    changeSelection(next);
+    // Untapping the last umbrella closes the form.
+    if (next.length === 0) confirmLeave(() => changeSelection(next));
+    else changeSelection(next);
   }
 
   /** An emptied selection ends quick book: the next tap starts a new, blank booking. */
@@ -379,6 +388,7 @@ export function BeachBoard({
           initial={pick ? { draft: pick.draft, sunbeds: sunbedsOf } : undefined}
           onRemove={(id) => changeSelection(selected.filter((s) => s.id !== id))}
           onDone={reset}
+          onDirtyChange={setDirty}
         />
       </div>
     ) : quickForm ? (
@@ -481,100 +491,108 @@ export function BeachBoard({
     returnFocus();
   }
 
+  /** Close and Escape: an unsaved new booking asks first. */
+  function requestClose() {
+    confirmLeave(closePanel);
+  }
+
   function onPanelKeyDown(event: KeyboardEvent<HTMLElement>) {
     // Wider screens show the panel beside the map: there a stray Escape would lose a draft.
     if (event.key !== "Escape" || !window.matchMedia(PHONE).matches) return;
     event.preventDefault();
-    closePanel();
+    requestClose();
   }
 
   return (
-    <div
-      className={`grid grid-cols-1 gap-4 side:items-start ${panel ? "side:grid-cols-[minmax(0,1fr)_20rem]" : ""}`}
-    >
-      <div className="flex min-w-0 flex-col gap-4">
-        {header}
-        <div ref={mapArea} className="flex min-w-0 scroll-mt-2 flex-col gap-2">
-          <BeachMap
-            seaStart={
+    <LeaveGuardProvider guard={guard}>
+      <div
+        className={`grid grid-cols-1 gap-4 side:items-start ${panel ? "side:grid-cols-[minmax(0,1fr)_20rem]" : ""}`}
+      >
+        <div className="flex min-w-0 flex-col gap-4">
+          {header}
+          <div ref={mapArea} className="flex min-w-0 scroll-mt-2 flex-col gap-2">
+            <BeachMap
+              seaStart={
+                <button
+                  type="button"
+                  ref={quickBookButton}
+                  onClick={(event) => openQuickBook(event.detail === 0)}
+                  data-testid="quick-book-open"
+                  className={`min-h-11 shrink-0 rounded bg-blue-700 px-4 py-2 font-semibold text-white max-sm:w-min max-sm:px-2 max-sm:text-sm max-sm:leading-tight ${sunPrimary}`}
+                >
+                  {t("open")}
+                </button>
+              }
+              areaName={areaName}
+              lines={lines}
+              numberedFromRight={numberedFromRight}
+              walkways={walkways}
+              viewOf={viewOf}
+              captionOf={(spot) =>
+                (occupancy[spot.id] ?? noShows[spot.id] ?? released[spot.id])?.customerName
+              }
+              kindOf={kindOf}
+              statusOf={statusOf}
+              extrasOf={extrasOf}
+              onSpotClick={onSpotClick}
+            />
+          </div>
+        </div>
+        {notice && (
+          <p
+            role="status"
+            data-testid="live-panel-notice"
+            className="rounded border border-amber-600 bg-amber-100 px-3 py-2 text-sm text-amber-950 side:col-span-full dark:bg-amber-950 dark:text-amber-100"
+          >
+            {tm(noticeKey[notice])}
+          </p>
+        )}
+        {panel && (
+          <aside
+            ref={sheet}
+            tabIndex={-1}
+            aria-label={ts("label")}
+            data-sheet={collapsed ? "collapsed" : "open"}
+            onKeyDown={onPanelKeyDown}
+            className="rounded border bg-background p-4 sun:border-[#d9cdb4] sun:bg-white sun:accent-[#1f3d2b] sun:dark:border-[#34495a] sun:dark:bg-[#1e2f3d] sun:dark:accent-[#e8862a] side:sticky side:top-4 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-20 max-md:max-h-[60dvh] max-md:overflow-y-auto max-md:rounded-b-none max-md:pt-0 max-md:pb-[max(1rem,env(safe-area-inset-bottom))] max-md:shadow-[0_-4px_16px_rgb(0_0_0/0.2)]"
+          >
+            <div
+              data-panel-band
+              className="sticky top-0 z-10 -mx-4 flex justify-end gap-2 bg-background px-4 py-2 md:hidden sun:mb-3 sun:flex sun:items-center sun:border-b-4 sun:border-b-[#e8862a] sun:bg-[#1f3d2b] sun:text-[#fbf6ec] sun:md:-mt-4 sun:md:rounded-t"
+            >
+              <h2
+                title={panelTitle}
+                className="mr-auto hidden min-w-0 truncate text-[15px] font-semibold sun:block"
+              >
+                {panelTitle}
+              </h2>
+              <div ref={setActionSlot} className={collapsed ? "hidden" : "contents"} />
               <button
                 type="button"
-                ref={quickBookButton}
-                onClick={(event) => openQuickBook(event.detail === 0)}
-                data-testid="quick-book-open"
-                className={`min-h-11 shrink-0 rounded bg-blue-700 px-4 py-2 font-semibold text-white max-sm:w-min max-sm:px-2 max-sm:text-sm max-sm:leading-tight ${sunPrimary}`}
+                data-sheet-toggle
+                aria-expanded={!collapsed}
+                aria-controls={contentId}
+                onClick={() => setCollapsed(!collapsed)}
+                className={`min-h-11 rounded border px-3 py-2 md:hidden ${sunOnBand}`}
               >
-                {t("open")}
+                {collapsed ? ts("expand") : ts("collapse")}
               </button>
-            }
-            areaName={areaName}
-            lines={lines}
-            numberedFromRight={numberedFromRight}
-            walkways={walkways}
-            viewOf={viewOf}
-            captionOf={(spot) =>
-              (occupancy[spot.id] ?? noShows[spot.id] ?? released[spot.id])?.customerName
-            }
-            kindOf={kindOf}
-            statusOf={statusOf}
-            extrasOf={extrasOf}
-            onSpotClick={onSpotClick}
-          />
-        </div>
+              <button
+                type="button"
+                data-sheet-close
+                onClick={requestClose}
+                className={`min-h-11 rounded border px-3 py-2 ${sunOnBand}`}
+              >
+                {tb("close")}
+              </button>
+            </div>
+            <div id={contentId} className={collapsed ? "max-md:hidden" : undefined}>
+              <PanelActionSlot value={actionSlot}>{panel}</PanelActionSlot>
+            </div>
+          </aside>
+        )}
+        {dialog}
       </div>
-      {notice && (
-        <p
-          role="status"
-          data-testid="live-panel-notice"
-          className="rounded border border-amber-600 bg-amber-100 px-3 py-2 text-sm text-amber-950 side:col-span-full dark:bg-amber-950 dark:text-amber-100"
-        >
-          {tm(noticeKey[notice])}
-        </p>
-      )}
-      {panel && (
-        <aside
-          ref={sheet}
-          tabIndex={-1}
-          aria-label={ts("label")}
-          data-sheet={collapsed ? "collapsed" : "open"}
-          onKeyDown={onPanelKeyDown}
-          className="rounded border bg-background p-4 sun:border-[#d9cdb4] sun:bg-white sun:accent-[#1f3d2b] sun:dark:border-[#34495a] sun:dark:bg-[#1e2f3d] sun:dark:accent-[#e8862a] side:sticky side:top-4 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-20 max-md:max-h-[60dvh] max-md:overflow-y-auto max-md:rounded-b-none max-md:pt-0 max-md:pb-[max(1rem,env(safe-area-inset-bottom))] max-md:shadow-[0_-4px_16px_rgb(0_0_0/0.2)]"
-        >
-          <div
-            data-panel-band
-            className="sticky top-0 z-10 -mx-4 flex justify-end gap-2 bg-background px-4 py-2 md:hidden sun:mb-3 sun:flex sun:items-center sun:border-b-4 sun:border-b-[#e8862a] sun:bg-[#1f3d2b] sun:text-[#fbf6ec] sun:md:-mt-4 sun:md:rounded-t"
-          >
-            <h2
-              title={panelTitle}
-              className="mr-auto hidden min-w-0 truncate text-[15px] font-semibold sun:block"
-            >
-              {panelTitle}
-            </h2>
-            <div ref={setActionSlot} className={collapsed ? "hidden" : "contents"} />
-            <button
-              type="button"
-              data-sheet-toggle
-              aria-expanded={!collapsed}
-              aria-controls={contentId}
-              onClick={() => setCollapsed(!collapsed)}
-              className={`min-h-11 rounded border px-3 py-2 md:hidden ${sunOnBand}`}
-            >
-              {collapsed ? ts("expand") : ts("collapse")}
-            </button>
-            <button
-              type="button"
-              data-sheet-close
-              onClick={closePanel}
-              className={`min-h-11 rounded border px-3 py-2 ${sunOnBand}`}
-            >
-              {tb("close")}
-            </button>
-          </div>
-          <div id={contentId} className={collapsed ? "max-md:hidden" : undefined}>
-            <PanelActionSlot value={actionSlot}>{panel}</PanelActionSlot>
-          </div>
-        </aside>
-      )}
-    </div>
+    </LeaveGuardProvider>
   );
 }

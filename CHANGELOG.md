@@ -3,6 +3,11 @@
 Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
+### Added
+- New booking: leaving it with a name, phone or notes written but not saved asks first ("Booking
+  not saved": keep booking, or leave without saving). This covers Close, Escape, tapping a booked
+  umbrella, untapping the last one, Quick book, another day, any link or menu, and a reload or
+  closing the page (the browser's own warning there).
 ### Changed
 - Map tiles and key: a one-day booking's badge shows "G" (giornaliero) and a season pass's "S"
   (stagionale), instead of the sun and the star (ADR 0035).
