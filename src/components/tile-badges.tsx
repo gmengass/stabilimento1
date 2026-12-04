@@ -1,5 +1,5 @@
 import type { KindBadge, TileStatus } from "@/lib/beach/tile-badge";
-import { CalendarIcon, ClockXIcon, JokerIcon, StarIcon, SunIcon, UserCheckIcon } from "./icons";
+import { CalendarIcon, ClockXIcon, JokerIcon, StarIcon, UserCheckIcon } from "./icons";
 
 /** Badge and icon sizes: small on the plain map tiles, larger on sun tiles and in the key. */
 export const badgeSize = {
@@ -38,7 +38,8 @@ export function KindMark({
       data-kind={badge.type}
       className={`inline-flex shrink-0 items-center justify-center gap-px rounded-full bg-white px-0.5 leading-none font-semibold text-[#111] ring-1 ring-[#111] ${badgeSize[size]} ${faded ? "opacity-50" : ""}`}
     >
-      {badge.type === "day" && <SunIcon className={icon} />}
+      {/* "G" for giornaliero (ADR 0035). */}
+      {badge.type === "day" && "G"}
       {badge.type === "season" && <StarIcon className={icon} />}
       {badge.type === "jolly" && <JokerIcon className={icon} />}
       {badge.type === "multiDay" && (
