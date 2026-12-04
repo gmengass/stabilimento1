@@ -35,7 +35,7 @@ describe("DayLegend", () => {
       "legend-season",
       "legend-noShow",
     ]);
-    expect(items[0].querySelector("[aria-hidden]")?.textContent).toBe("12");
+    expect(items[0].querySelector("[aria-hidden]")?.textContent).toBe("G12");
     expect(items[0].querySelector("[data-kind=day]")).not.toBeNull();
   });
 

@@ -7,6 +7,8 @@
 - Amended 2026-12-03 (owner): the line under the counts no longer counts check-ins; the key still
   names the arrived icon.
 - Amended 2026-12-03 (owner): new places on the tile, see "Amendment: tile corners".
+- Amended 2026-12-04 (owner): the one-day badge shows "G" (giornaliero), the season badge "S"
+  (stagionale), instead of the sun and the star.
 
 ## Context
 One-day and multi-day bookings looked the same on the map (P / B), so the desk could not see
@@ -53,4 +55,10 @@ booked tiles. The marks now sit apart:
 - In Arturo and Sera, "+2L +2S" with a hold time still does not fit: the extras are cut ("+2…").
 - On a map at its narrowest, a wide badge on a line's first tile can cover the end of a long
   label ("Fila 10"). Screen readers keep the line's name.
+
+## Amendment: letters for one-day and season bookings (owner, 2026-12-04)
+The one-day badge shows the letter "G" (giornaliero) in place of the sun icon, and the season
+badge "S" (stagionale) in place of the star, on the tiles and in the key. Multi-day and jolly keep
+their icons. The badge "S" sits over the corner; deckchair extras ("+S") sit on the top edge with
+a sign and a count. Screen readers still hear the type in words.
 
