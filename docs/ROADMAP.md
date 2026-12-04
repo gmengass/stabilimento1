@@ -92,7 +92,7 @@ Each item ships something staff can use on the box.
 - [x] Umbrella numbering from the right, set per beach space (owner, 2026-12-01, ADR 0033)
 - [x] Walkways: a path one umbrella wide in chosen lines, numbers skip it; add, change, remove
   (owner, 2026-12-01, ADR 0034, PR #142)
-- [x] Map badges: booking type on each tile (sun, days left, star), free counts only, a key
+- [x] Map badges: booking type on each tile (G, days left, S), free counts only, a key
   under the counts (owner, 2026-12-03, ADR 0035)
 - [x] Jolly umbrellas: spares kept free for emergencies, set by any staff member from the map
   (owner, 2026-12-03, ADR 0036); a jolly is for one day since v0.30.0 (ADR 0037)
