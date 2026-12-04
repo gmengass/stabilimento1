@@ -4,6 +4,7 @@
 - Date: 2026-12-03
 - Builds on: [ADR 0035](0035-tile-badges.md) (badges and the key under the counts)
 - Amended 2026-12-03 by [ADR 0037](0037-daily-jolly.md): a jolly is set for one day.
+- Amended 2026-12-03 (owner): the jolly switch and "check in now" swap places, see below.
 
 ## Context
 The club keeps a few umbrellas free so the desk can solve a problem on the spot: a broken
@@ -38,3 +39,11 @@ quick book offered them and they counted as free.
   is allowed, as the booking was there first. (Superseded by ADR 0037: undo now refuses a jolly day.)
 - A free jolly shows only the joker, even on a day someone didn't arrive or a pass holder gave
   back; the key counts it as a jolly.
+
+## Amendment: switch below the fields (owner, 2026-12-03)
+The jolly switch and "check in now" swap places in a free umbrella's panel. "Check in now" (only
+when the booking starts today) sits above the booking fields; the jolly switch sits below them,
+after the dates and the season-pass box, before the notes and the book button. The switch stays
+outside the form's fieldsets, so it works while the rest greys out; "check in now" greys out with
+the form.
+
