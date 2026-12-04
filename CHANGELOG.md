@@ -8,9 +8,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: [SemVer](ht
   (stagionale), instead of the sun and the star (ADR 0035).
 - Booking panel: "Check in now" sits above the booking fields and the jolly switch below them,
   before the notes (ADR 0036).
+
+## [0.30.2] - 2026-12-03
+Update with `scripts/update.sh v0.30.2` (no migration, no new APK).
+### Changed
 - Map tiles: the booking-type badge sits above the top-right corner, check-in and no-show sit on
   the right edge beside the number, and the top edge is left to the extras (+L, +S) and the hold
-  time, so extras show again. A hold time on the hour is written short ("11h") (ADR 0035).
+  time, so extras show again. A hold time on the hour is written short ("11h") (ADR 0035, #158).
 
 ## [0.30.1] - 2026-12-03
 Update with `scripts/update.sh v0.30.1` (migration `0023`, with a rollback; `update.sh` takes a

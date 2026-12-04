@@ -1,15 +1,15 @@
 # Progress
 > Rewritten (not appended) at every `/wrap-up`. Keep under 40 lines. Git history keeps old versions.
 ## Current state
-- `v0.30.1` tagged and released 2026-12-03 on `main` at `bb90359` after #156 `feat/edit-extras` (sunbeds and deckchairs changed on a booking, migration `0023`; no new APK). Not yet deployed on the test box. #158 `feat/tile-corners` and #159 `feat/panel-jolly-order` merged after it, in no release yet. Open: `feat/day-badge-g`.
-- On the test box: `v0.30.0` (#150, #151, #153, #154: daily jollies, migration 0022; panel buttons), deployed by the owner 2026-12-03. 0.20.3 was never tagged; its changes are in 0.30.0.
+- `v0.30.2` tagged and released 2026-12-03 on `main` at `2485e38` (#158 `feat/tile-corners`: tile badges moved, hold time "11h"; no migration, no new APK). Deployed on the test box (owner, 2026-12-04). #159 `feat/panel-jolly-order` and #160 `feat/day-badge-g` merged after it, in no release yet.
+- Earlier on the test box: `v0.30.1` (#156 edit extras, migration 0023), `v0.30.0` (#150, #151, #153, #154: daily jollies, migration 0022; panel buttons). 0.20.3 was never tagged; its changes are in 0.30.0.
 - Earlier on the test box: `v0.20.2` (jollies #147/#148, migration 0021), `v0.20.1` (#146 badges), `v0.20.0` (numbering from the right #138, walkways #142, staircase #141; migrations 0019, 0020), `v0.19.3`, `v0.19.2` (new APK), `v0.19.1`, `v0.19.0`, `v0.18.7`, `v0.18.6`, `v0.18.4`, `v0.18.3`. `v0.18.5`: docs-only, tagged by mistake. Only the test box for now; the club box comes next year, for the season (owner, 2026-12-02). No backups on the box yet.
 ## Done this session
-- `feat/day-badge-g` (PR open): the one-day badge shows "G" (giornaliero) and the season badge "S" (stagionale) instead of the sun and star, on tiles and in the key (ADR 0035 amendment); `SunIcon`, `StarIcon` removed. 1806 unit/integration, full e2e 160 passed on a clean database.
+- #160 `feat/day-badge-g` merged: the one-day badge shows "G" and the season badge "S" (ADR 0035 amendment). Docs synced with `v0.30.2` (changelog section, roadmap wording).
 - #159 `feat/panel-jolly-order` merged: "check in now" above the fields, jolly switch below them (ADR 0036 amendment).
 - #158 `feat/tile-corners` merged: tile badges moved, hold time "11h" (ADR 0035 amendment).
 ## Next up
-1. Owner: review and merge `feat/day-badge-g`, then tag it with #158 and #159 in a new patch release (`v0.30.1` is already tagged without it). Deploy `v0.30.1` on the box (`scripts/update.sh v0.30.1`, migration 0023) and test "Modifica lettini/sdraie"; then Regular-customer history (`feat/customer-history`, Milestone 2). Cabins (`feat/cabins`) need the owner's description (how many, day or season, tied to an umbrella?).
+1. Regular-customer history (`feat/customer-history`, Milestone 2). Owner: tag #159 and #160 in `v0.30.3` when ready; test "Modifica lettini/sdraie" (v0.30.1) and the moved badges (v0.30.2) on the box. Cabins (`feat/cabins`) need the owner's description (how many, day or season, tied to an umbrella?).
 2. Owner: test `v0.30.0` on the box: daily jolly switch, book button in the header on the OnePlus and in Arturo/Sera, badges on SM-T220/OnePlus/Surface.
 3. Owner: finish testing v0.20.0 walkways; before the season set up the club box (RUNBOOK, backups). GDPR retention and phone masking; till make and model on hold. Stray tags `v.0.20.0` and `v.0.18.1` on GitHub: owner to delete.
 ## Open questions
