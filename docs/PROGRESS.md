@@ -5,7 +5,7 @@
 - On the test box: `v0.30.0` (#150, #151, #153, #154: daily jollies, migration 0022; panel buttons), deployed by the owner 2026-12-03. 0.20.3 was never tagged; its changes are in 0.30.0.
 - Earlier on the test box: `v0.20.2` (jollies #147/#148, migration 0021), `v0.20.1` (#146 badges), `v0.20.0` (numbering from the right #138, walkways #142, staircase #141; migrations 0019, 0020), `v0.19.3`, `v0.19.2` (new APK), `v0.19.1`, `v0.19.0`, `v0.18.7`, `v0.18.6`, `v0.18.4`, `v0.18.3`. `v0.18.5`: docs-only, tagged by mistake. Only the test box for now; the club box comes next year, for the season (owner, 2026-12-02). No backups on the box yet.
 ## Done this session
-- `feat/day-badge-g` (PR open): the one-day badge shows "G" (giornaliero) instead of the sun, on tiles and in the key (ADR 0035 amendment); `SunIcon` removed. 1806 unit/integration, full e2e 160 passed on a clean database.
+- `feat/day-badge-g` (PR open): the one-day badge shows "G" (giornaliero) and the season badge "S" (stagionale) instead of the sun and star, on tiles and in the key (ADR 0035 amendment); `SunIcon`, `StarIcon` removed. 1806 unit/integration, full e2e 160 passed on a clean database.
 - #159 `feat/panel-jolly-order` merged: "check in now" above the fields, jolly switch below them (ADR 0036 amendment).
 - #158 `feat/tile-corners` merged: tile badges moved, hold time "11h" (ADR 0035 amendment).
 ## Next up

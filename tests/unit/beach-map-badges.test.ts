@@ -65,6 +65,7 @@ describe("BeachMap booking-type badges", () => {
     expect(season.querySelector("[data-testid=tile-kind]")?.getAttribute("data-kind")).toBe(
       "season",
     );
+    expect(season.querySelector("[data-testid=tile-kind]")?.textContent).toBe("S");
   });
 
   it("puts the extras and a hold time on the top edge, the type above the corner", () => {

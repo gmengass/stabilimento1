@@ -163,15 +163,6 @@ export function UserIcon() {
   );
 }
 
-/** A season pass on the map (ADR 0035). */
-export function StarIcon({ className }: { className?: string }) {
-  return (
-    <Icon className={className}>
-      <path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z" />
-    </Icon>
-  );
-}
-
 /** Checked in today (ADR 0035). */
 export function UserCheckIcon({ className }: { className?: string }) {
   return (

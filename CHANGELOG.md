@@ -4,8 +4,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: [SemVer](ht
 
 ## [Unreleased]
 ### Changed
-- Map tiles and key: a one-day booking's badge shows a "G" (giornaliero) instead of a sun
-  (ADR 0035).
+- Map tiles and key: a one-day booking's badge shows "G" (giornaliero) and a season pass's "S"
+  (stagionale), instead of the sun and the star (ADR 0035).
 - Booking panel: "Check in now" sits above the booking fields and the jolly switch below them,
   before the notes (ADR 0036).
 - Map tiles: the booking-type badge sits above the top-right corner, check-in and no-show sit on
